@@ -1,15 +1,121 @@
 <!DOCTYPE html>
-<html lang="vi">
-<head>
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
-  <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=./Crossword.html">
-  <title>Crossword</title>
-  <script>
-    window.location.replace("./Crossword.html");
-  </script>
-</head>
-<body>
-  <a href="./Crossword.html">Mở trò chơi ô chữ</a>
-</body>
-</html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bộ trò chơi thuật ngữ CNTT</title>
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f7f6;color:#2c3e50;margin:0;padding:16px;text-align:center}
+h1{margin:6px 0}.sub{color:#7f8c8d;margin:0 0 18px}.card{background:#fff;max-width:1050px;margin:auto;padding:22px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.menu{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.gamebtn{width:300px;min-height:150px;font-size:22px;line-height:1.35;border-radius:16px;color:#fff;cursor:pointer;border:none;padding:20px}
+.gamebtn small{display:block;font-size:15px;font-weight:400;margin-top:8px;opacity:.95}
+.blue{background:#2980b9}.green{background:#27ae60}.orange{background:#e67e22}.gray{background:#7f8c8d}
+button,select{font-size:16px;padding:11px 16px;border-radius:9px;border:none;cursor:pointer;font-weight:600}
+select{border:1px solid #bbb;background:#fff}
+.topbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.hidden{display:none!important}
+/* Crossword */
+.box{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;text-align:left}
+.left{display:flex;flex-direction:column;align-items:center;overflow-x:auto;max-width:100%}
+table{border-collapse:collapse}td{width:34px;height:34px;border:1px solid transparent;position:relative;padding:0}
+td.on{border:1.5px solid #34495e;background:#fff}
+td input{width:100%;height:100%;border:none;text-align:center;font-size:17px;font-weight:bold;text-transform:uppercase;color:#2c3e50;background:transparent;outline:none;padding:0}
+td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{background:#f8d7da}
+.num{position:absolute;top:1px;left:3px;font-size:9px;font-weight:bold;color:#2980b9;pointer-events:none;z-index:2}
+.right{flex:1;min-width:280px;max-height:560px;overflow-y:auto}.right h3{color:#2980b9;border-bottom:2px solid #ecf0f1;padding-bottom:5px}
+.right ul{list-style:none;padding:0}.right li{margin-bottom:10px;line-height:1.45}
+.msg{font-weight:bold;min-height:24px;margin-top:10px}
+/* Word Shuffle */
+.clue{font-size:20px;line-height:1.5;max-width:760px;margin:18px auto}
+.tiles{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;min-height:62px;margin:16px 0}
+.tile{width:54px;height:58px;font-size:28px;font-weight:800;color:#2c3e50;background:#fff;border:2px solid #34495e;border-bottom:5px solid #34495e;border-radius:10px;cursor:pointer}
+.tile.used{opacity:.18;pointer-events:none}.slot{background:#eef6fb;border-style:dashed}
+.score{font-size:17px;font-weight:700}
+@media(max-width:600px){td{width:29px;height:29px}.tile{width:44px;height:50px;font-size:23px}.card{padding:14px}}
+</style></head><body>
+<h1>BỘ TRÒ CHƠI THUẬT NGỮ CNTT</h1><p class="sub">Ôn tập thuật ngữ tiếng Anh chuyên ngành Công nghệ thông tin</p>
+
+<section id="menu" class="card">
+<h2>Bạn muốn chơi trò nào?</h2>
+<div class="menu">
+<button class="gamebtn blue" onclick="showGame('crossword')">🧩 CROSSWORD<small>Điền từ vào ô chữ ngang và dọc theo gợi ý</small></button>
+<button class="gamebtn green" onclick="showGame('shuffle')">🔀 WORD SHUFFLE<small>Bấm các ô chữ cái bị xáo trộn để xếp lại thành từ đúng</small></button>
+</div>
+<p>Hai trò dùng chung một bộ từ điển <b>Dictionary.js</b>.</p>
+</section>
+
+<section id="crossword" class="card hidden">
+<h2>🧩 IT Crossword Puzzle</h2>
+<div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
+<select id="cwLevel" onchange="cwStart()"><option value="5" selected>Dễ (5 từ)</option><option value="7">Trung bình (7 từ)</option><option value="9">Khó (9 từ)</option><option value="999">Rất khó (còn lại)</option></select>
+<button class="green" style="color:#fff" onclick="cwCheck()">Kiểm tra đáp án</button>
+<button class="blue" style="color:#fff" onclick="cwStart()">Tạo lưới mới</button></div>
+<div class="box"><div class="left"><table id="grid"></table><div id="cwMsg" class="msg"></div></div>
+<div class="right"><h3>Hàng ngang (Across)</h3><ul id="ac"></ul><h3>Hàng dọc (Down)</h3><ul id="dn"></ul></div></div>
+</section>
+
+<section id="shuffle" class="card hidden">
+<h2>🔀 Word Shuffle Tile Puzzle</h2>
+<div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
+<select id="wsLevel" onchange="wsNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option></select></div>
+<p class="score">Điểm: <span id="wsScore">0</span> &nbsp;|&nbsp; Đã đúng: <span id="wsDone">0</span> từ</p>
+<p class="clue"><b>Gợi ý:</b> <span id="wsClue"></span></p>
+<div id="wsAnswer" class="tiles"></div>
+<div id="wsTiles" class="tiles"></div>
+<div class="topbtns">
+<button class="orange" style="color:#fff" onclick="wsHint()">Gợi ý 1 chữ</button>
+<button class="gray" style="color:#fff" onclick="wsClear()">Xóa hết</button>
+<button class="blue" style="color:#fff" onclick="wsReshuffle()">Xáo lại</button>
+<button class="green" style="color:#fff" onclick="wsCheck()">Kiểm tra</button>
+<button class="blue" style="color:#fff" onclick="wsNew()">Từ tiếp theo →</button></div>
+<div id="wsMsg" class="msg"></div>
+</section>
+
+<script src="Dictionary.js"></script>
+<script>
+function shuffleArr(a){let c=[...a];for(let i=c.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
+function showGame(name){['menu','crossword','shuffle'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
+
+/* ===== CROSSWORD (giữ nguyên cách chơi cũ) ===== */
+let N=22,MAX=5,b=[],pw=[],dir='across';
+function cwStart(){
+ document.getElementById('cwMsg').textContent='';MAX=parseInt(document.getElementById('cwLevel').value);
+ N=MAX===5?14:(MAX===7?16:(MAX===9?18:22));b=Array.from({length:N},()=>Array(N).fill(null));pw=[];
+ let maxLen=MAX===5?5:(MAX===7?8:(MAX===9?11:20));
+ let pool=shuffleArr(dict.filter(x=>x.word.length<=maxLen)),sel=pool.slice(0,MAX).sort((x,y)=>y.word.length-x.word.length);
+ let d0=Math.random()>.5?'across':'down';
+ put(sel[0],d0==='across'?7:Math.floor((N-sel[0].word.length)/2),d0==='across'?Math.floor((N-sel[0].word.length)/2):7,d0);
+ let idx=MAX;for(let i=1;i<sel.length;i++){let okP=fit(sel[i]);while(!okP&&idx<pool.length)okP=fit(pool[idx++])}
+ let num=1;for(let r=0;r<N;r++)for(let c=0;c<N;c++){let s=pw.filter(x=>x.r===r&&x.c===c);if(s.length){b[r][c].n=num;s.forEach(x=>x.n=num);num++}}
+ draw();
+}
+function put(it,r,c,d){for(let i=0;i<it.word.length;i++)b[d==='across'?r:r+i][d==='across'?c+i:c]={ch:it.word[i],n:null};pw.push({word:it.word,clue:it.clue,r,c,d,n:0})}
+function fit(it){for(let p of shuffleArr(pw)){let nd=p.d==='across'?'down':'across';for(let i=0;i<p.word.length;i++)for(let j=0;j<it.word.length;j++)if(p.word[i]===it.word[j]){let ir=p.d==='across'?p.r:p.r+i,ic=p.d==='across'?p.c+i:p.c,sr=nd==='across'?ir:ir-j,sc=nd==='across'?ic-j:ic;if(ok(it.word,sr,sc,nd)){put(it,sr,sc,nd);return true}}}return false}
+function ok(w,r,c,d){if(r<0||c<0||(d==='across'&&c+w.length>N)||(d==='down'&&r+w.length>N))return false;let br=d==='across'?r:r-1,bc=d==='across'?c-1:c,ar=d==='across'?r:r+w.length,ac=d==='across'?c+w.length:c;if((inB(br,bc)&&b[br][bc])||(inB(ar,ac)&&b[ar][ac]))return false;for(let i=0;i<w.length;i++){let cr=d==='across'?r:r+i,cc=d==='across'?c+i:c,cell=b[cr][cc];if(cell){if(cell.ch!==w[i])return false}else{let s1r=d==='across'?cr-1:cr,s1c=d==='across'?cc:cc-1,s2r=d==='across'?cr+1:cr,s2c=d==='across'?cc:cc+1;if((inB(s1r,s1c)&&b[s1r][s1c])||(inB(s2r,s2c)&&b[s2r][s2c]))return false}}return true}
+function inB(r,c){return r>=0&&r<N&&c>=0&&c<N}
+function draw(){let tb=document.getElementById('grid');tb.innerHTML='';for(let r=0;r<N;r++){let tr=document.createElement('tr');for(let c=0;c<N;c++){let td=document.createElement('td'),cell=b[r][c];if(cell){td.className='on';if(cell.n)td.innerHTML='<span class="num">'+cell.n+'</span>';let inp=document.createElement('input');inp.maxLength=1;inp.dataset.r=r;inp.dataset.c=c;inp.dataset.a=cell.ch;inp.setAttribute('autocomplete','off');inp.setAttribute('autocorrect','off');inp.setAttribute('autocapitalize','characters');
+inp.onfocus=()=>{let dn=pw.some(x=>x.r===r&&x.c===c&&x.d==='down'),ac=pw.some(x=>x.r===r&&x.c===c&&x.d==='across');if(dn&&!ac)dir='down';else if(ac&&!dn)dir='across'};
+inp.oninput=e=>{inp.className='';if(e.target.value)move(r,c,1)};
+inp.onkeydown=e=>{if(e.key==='Backspace'&&!inp.value)move(r,c,-1);else if(e.key==='ArrowRight'){dir='across';move(r,c,1)}else if(e.key==='ArrowLeft'){dir='across';move(r,c,-1)}else if(e.key==='ArrowDown'){dir='down';move(r,c,1)}else if(e.key==='ArrowUp'){dir='down';move(r,c,-1)}};
+td.appendChild(inp)}tr.appendChild(td)}tb.appendChild(tr)}
+let ac=document.getElementById('ac'),dn=document.getElementById('dn');ac.innerHTML='';dn.innerHTML='';
+pw.slice().sort((x,y)=>x.n-y.n).forEach(x=>{let li=document.createElement('li');li.innerHTML='<b>'+x.n+'.</b> '+x.clue+' <i>('+x.word.length+' chữ cái)</i>';(x.d==='across'?ac:dn).appendChild(li)})}
+function move(r,c,st){let nr=dir==='down'?r+st:r,nc=dir==='across'?c+st:c,el=document.querySelector('input[data-r="'+nr+'"][data-c="'+nc+'"]');if(el)el.focus()}
+function cwCheck(){let inps=document.querySelectorAll('#grid input'),okC=0;inps.forEach(i=>{let v=i.value.trim().toUpperCase();i.className=v===i.dataset.a?(okC++,'ok'):(v?'no':'')});let m=document.getElementById('cwMsg');m.style.color=okC===inps.length?'#27ae60':'#e67e22';m.textContent=okC===inps.length?'🎉 Hoàn thành chính xác 100%!':'Đúng '+okC+'/'+inps.length+' ô chữ.'}
+
+/* ===== WORD SHUFFLE ===== */
+let wsWord='',wsClue='',wsTiles=[],wsPicked=[],wsScore=0,wsDone=0,wsSolved=false;
+function wsPool(){let lv=document.getElementById('wsLevel').value;return dict.filter(x=>lv==='easy'?(x.word.length>=4&&x.word.length<=5):lv==='medium'?(x.word.length>=6&&x.word.length<=7):(x.word.length>=8&&x.word.length<=11))}
+function wsNew(){let pool=wsPool(),it;do{it=pool[Math.floor(Math.random()*pool.length)]}while(it.word===wsWord);wsWord=it.word;wsClue=it.clue;wsSolved=false;document.getElementById('wsClue').textContent=wsClue+' ('+wsWord.length+' chữ cái)';document.getElementById('wsMsg').textContent='';wsReshuffle()}
+function wsReshuffle(){if(wsSolved)return;let letters=wsWord.split(''),tries=0;do{wsTiles=shuffleArr(letters.map((ch,i)=>({ch,id:i})));tries++}while(wsTiles.map(x=>x.ch).join('')===wsWord&&tries<20);wsPicked=[];wsDraw()}
+function wsDraw(){
+ let ans=document.getElementById('wsAnswer');ans.innerHTML='';
+ for(let i=0;i<wsWord.length;i++){let btn=document.createElement('button');btn.className='tile slot';btn.textContent=wsPicked[i]?wsPicked[i].ch:'';btn.onclick=()=>{if(wsPicked[i]&&!wsSolved){wsPicked.splice(i,1);wsDraw()}};ans.appendChild(btn)}
+ let box=document.getElementById('wsTiles');box.innerHTML='';
+ wsTiles.forEach(t=>{let btn=document.createElement('button');btn.className='tile'+(wsPicked.includes(t)?' used':'');btn.textContent=t.ch;btn.onclick=()=>{if(wsPicked.length<wsWord.length&&!wsSolved){wsPicked.push(t);wsDraw();if(wsPicked.length===wsWord.length)wsCheck()}};box.appendChild(btn)});
+}
+function wsClear(){if(!wsSolved){wsPicked=[];wsDraw()}}
+function wsHint(){if(wsSolved)return;let pos=wsPicked.length;if(pos>=wsWord.length)return;let need=wsWord[pos],t=wsTiles.find(x=>x.ch===need&&!wsPicked.includes(x));if(t){wsPicked.push(t);wsDraw();if(wsPicked.length===wsWord.length)wsCheck()}}
+function wsCheck(){if(wsSolved)return;let guess=wsPicked.map(x=>x.ch).join(''),m=document.getElementById('wsMsg');
+ if(guess.length<wsWord.length){m.style.color='#e67e22';m.textContent='Bạn xếp đủ '+wsWord.length+' chữ rồi hãy kiểm tra nhé.';return}
+ if(guess===wsWord){wsSolved=true;wsScore+=wsWord.length*10;wsDone++;document.getElementById('wsScore').textContent=wsScore;document.getElementById('wsDone').textContent=wsDone;m.style.color='#27ae60';m.textContent='🎉 Đúng rồi! Từ là '+wsWord+'. Bấm “Từ tiếp theo” để chơi tiếp.'}
+ else{m.style.color='#c0392b';m.textContent='Chưa đúng. Bạn bấm vào chữ ở hàng trên để trả lại, rồi xếp lại nhé.'}}
+</script></body></html>
