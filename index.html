@@ -77,11 +77,17 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 #fmain.clueface{font-size:24px;font-weight:600;line-height:1.45}#fsub{color:#888;margin-top:14px;font-size:15px}
 #fbtns{display:none;gap:12px;justify-content:center;flex-wrap:wrap}#fmsg{min-height:26px;font-size:17px;font-weight:600}
 .ginput.ok{background:#d5f5e3}.ginput.no{background:#fadbd8}
+
+#fend{display:none;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+#qbox{display:none;max-width:560px;margin:14px auto;text-align:left}
+.qopt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;font-size:18px;font-weight:700;background:#fff;border:1px solid #bbb;border-radius:12px}
+.qopt.right{background:#d5f5e3;border-color:#27ae60;color:#1e8449}
+.qopt.wrong{background:#fadbd8;border-color:#c0392b;color:#c0392b}
 </style></head><body>
 <h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
-<h2>Version 1.3</h2>
+<h2>Version 1.4</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
@@ -172,6 +178,11 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div id="fbtns"><button class="green" style="color:#fff" onclick="fMark(true)">✅ Đã nhớ</button>
 <button class="pink" style="color:#fff" onclick="fMark(false)">🔁 Chưa nhớ</button></div>
 <p id="fmsg"></p>
+<div id="fend">
+<button style="background:#8e44ad;color:#fff" onclick="qStart()">🎯 Chơi Quiz với các thẻ vừa học</button>
+<button style="background:#d35400;color:#fff" onclick="fNew()">🔁 Học lại vòng mới</button>
+</div>
+<div id="qbox"><p id="qprog"></p><p class="clue"><b>Nghĩa:</b> <span id="qClue"></span></p><div id="qopts"></div><p id="qmsg"></p></div>
 </section>
 <section id="sudoku" class="card hidden">
 <h2>🔢 Sudoku</h2>
@@ -413,19 +424,19 @@ function gHint(){
 
 function levelPool(id){let lv=document.getElementById(id).value;return dict.filter(x=>/^[A-Z]+$/.test(x.word)&&(lv==='easy'?(x.word.length>=4&&x.word.length<=5):lv==='medium'?(x.word.length>=6&&x.word.length<=7):lv==='hard'?(x.word.length>=8&&x.word.length<=11):(x.word.length<=3||x.word.length>=12)))}
 /* ===== FLASHCARD ===== */
-let fDeck=[],fCard=null,fFlipped=false,fKnown=0,fTotal=0;
+let fDeck=[],fCard=null,fFlipped=false,fKnown=0,fTotal=0,fLearned=[];
 function fNew(){
  fDeck=mShuffle(levelPool('fLevel').slice());
  let n=parseInt(document.getElementById('fCount').value)||20;if(n<1)n=1;
  document.getElementById('fCount').value=n;fDeck=fDeck.slice(0,n);
- fTotal=fDeck.length;fKnown=0;document.getElementById('fmsg').textContent='';fNext();
+ fTotal=fDeck.length;fLearned=fDeck.slice();fKnown=0;document.getElementById('fmsg').textContent='';document.getElementById('fend').style.display='none';document.getElementById('qbox').style.display='none';document.getElementById('fcard').style.display='flex';fNext();
 }
 function fNext(){
  fFlipped=false;
  let card=document.getElementById('fcard'),main=document.getElementById('fmain'),sub=document.getElementById('fsub');
  document.getElementById('fbtns').style.display='none';
  if(!fDeck.length){fCard=null;card.classList.remove('back');main.className='';main.textContent='🎉 Hết thẻ rồi!';
-  sub.textContent='Bạn bấm Xáo lại để học vòng mới, hoặc đổi mức khác.';
+  sub.textContent='Giờ bạn chơi Quiz để kiểm tra xem nhớ được bao nhiêu nhé.';document.getElementById('fend').style.display='flex';
   document.getElementById('fprog').textContent='Đã nhớ '+fKnown+'/'+fTotal+' thẻ';return}
  fCard=fDeck[0];let wm=document.getElementById('fDir').value==='wm';
  card.classList.remove('back');main.className=wm?'':'clueface';
@@ -447,5 +458,47 @@ function fMark(known){
  else{let pos=Math.min(fDeck.length,3+Math.floor(Math.random()*5));fDeck.splice(pos,0,fCard);
   msg.textContent='🔁 '+fCard.word+' sẽ hiện lại sau vài thẻ nữa.'}
  fNext();
+}
+
+/* ===== QUIZ SAU FLASHCARD ===== */
+let qList=[],qIdx=0,qScore=0,qLock=false;
+function qStart(){
+ qList=mShuffle(fLearned.slice());qIdx=0;qScore=0;
+ document.getElementById('fend').style.display='none';
+ document.getElementById('fcard').style.display='none';
+ document.getElementById('qbox').style.display='block';
+ qShow();
+}
+function qShow(){
+ qLock=false;
+ let it=qList[qIdx];
+ document.getElementById('qprog').textContent='Câu '+(qIdx+1)+'/'+qList.length+' · Đúng '+qScore;
+ document.getElementById('qClue').textContent=it.clue;
+ document.getElementById('qmsg').textContent='';
+ let others=mShuffle(dict.filter(x=>x.word!==it.word)).slice(0,3);
+ let opts=mShuffle([it].concat(others));
+ let box=document.getElementById('qopts');box.innerHTML='';
+ opts.forEach(o=>{
+  let b=document.createElement('button');b.className='qopt';b.textContent=o.word;
+  b.onclick=()=>{
+   if(qLock)return;qLock=true;
+   let msg=document.getElementById('qmsg');
+   if(o.word===it.word){b.classList.add('right');qScore++;msg.textContent='✅ Đúng rồi!'}
+   else{b.classList.add('wrong');msg.textContent='❌ Sai rồi. Đáp án đúng là '+it.word+'.';
+    [...box.children].forEach(x=>{if(x.textContent===it.word)x.classList.add('right')})}
+   document.getElementById('qprog').textContent='Câu '+(qIdx+1)+'/'+qList.length+' · Đúng '+qScore;
+   setTimeout(()=>{qIdx++;if(qIdx<qList.length)qShow();else qEnd()},1100);
+  };
+  box.appendChild(b);
+ });
+}
+function qEnd(){
+ document.getElementById('qbox').style.display='none';
+ let card=document.getElementById('fcard');card.style.display='flex';card.classList.remove('back');
+ let main=document.getElementById('fmain'),sub=document.getElementById('fsub');
+ main.className='';main.textContent='🏆 Đúng '+qScore+'/'+qList.length+' câu';
+ sub.textContent=qScore===qList.length?'Nhớ hết rồi, giỏi quá!':qScore>=qList.length*0.7?'Nhớ khá tốt rồi.':'Học lại một vòng nữa sẽ nhớ hơn.';
+ document.getElementById('fprog').textContent='Quiz xong rồi';
+ document.getElementById('fend').style.display='flex';
 }
 </script></body></html>
