@@ -159,7 +159,7 @@ function wsCheck(){if(wsSolved)return;let guess=wsPicked.map(x=>x.ch).join(''),m
  else{m.style.color='#c0392b';m.textContent='Chưa đúng. Bạn bấm vào chữ ở hàng trên để trả lại, rồi xếp lại nhé.'}}
 
 /* ===== SUDOKU ===== */
-let sSol=[],sPuz=[],sCur=[],sGiven=[],sSel=-1;
+let sSol=[],sPuz=[],sCur=[],sGiven=[],sSel=-1,sLastTap=0,sLastCell=-1;
 function sShuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function sOk(b,i,n){let r=Math.floor(i/9),c=i%9;
  for(let k=0;k<9;k++){if(b[r*9+k]===n||b[k*9+c]===n)return false}
@@ -199,7 +199,12 @@ function sDraw(){
   if(i%9===2||i%9===5)d.classList.add('br');
   if(Math.floor(i/9)===2||Math.floor(i/9)===5)d.classList.add('bb');
   if(v)d.classList.add('n'+v);d.textContent=v||'';
-  d.onclick=()=>{sSel=i;sDraw()};
+  d.onclick=()=>{
+   let now=Date.now();
+   if(i===sLastCell&&now-sLastTap<450&&!sGiven[i]){sCur[i]=0;sLastTap=0;sLastCell=-1}
+   else{sLastTap=now;sLastCell=i}
+   sSel=i;sDraw();
+  };
   bd.appendChild(d);
  });
 }
