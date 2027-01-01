@@ -74,7 +74,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
-<h2>Bạn muốn chơi trò nào?</h2>
+<h2>Version 1.0</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
@@ -359,5 +359,4 @@ function gHint(){
  document.getElementById('gmsg').textContent='Đã gợi ý 1 chữ.';
  if(all.every(inp=>inp.value===gWord[+inp.dataset.i])){gDone=true;document.getElementById('gmsg').textContent='🎉 Đúng hết rồi! Từ là '+gWord+'.'}
 }
-</script><p id="version" style="text-align:center;color:#999;font-size:13px;margin:18px 0">Phiên bản 1</p>
-</body></html>
+</script></body></html>
