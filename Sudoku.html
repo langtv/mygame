@@ -1,0 +1,119 @@
+<html lang="vi"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku</title>
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,Arial,sans-serif;margin:0;padding:14px;text-align:center;background:#f7f9fb;color:#2c3e50}
+h1{margin:4px 0}.sub{color:#7f8c8d;margin:0 0 12px}
+button,select{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #bbb;background:#fff}
+.top{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+#board{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,450px);margin:0 auto;border:3px solid #2c3e50;background:#fff}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,26px);border:1px solid #d5dbdb;cursor:pointer;user-select:none}
+.cell.given{font-weight:700;background:#eef2f5}
+.cell.sel{background:#fdeaa7}
+.cell.same{background:#d6eaf8}
+.cell.bad{color:#c0392b;background:#fadbd8}
+.cell.br{border-right:3px solid #2c3e50}.cell.bb{border-bottom:3px solid #2c3e50}
+#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(94vw,450px);margin:14px auto}
+#pad button{font-size:22px;padding:12px 0}
+#msg{min-height:26px;font-size:17px;font-weight:600}
+</style></head><body>
+<h1>🔢 SUDOKU</h1>
+<p class="sub">Điền số 1 đến 9 vào mỗi hàng, mỗi cột và mỗi ô vuông 3×3</p>
+<div class="top">
+<select id="level"><option value="38">Dễ</option><option value="30" selected="">Trung bình</option><option value="24">Khó</option></select>
+<button onclick="newGame()">Ván mới</button>
+<button onclick="hint()">Gợi ý</button>
+<button onclick="check()">Kiểm tra</button>
+</div>
+<div id="board"><div class="cell"></div><div class="cell given">2</div><div class="cell br"></div><div class="cell"></div><div class="cell"></div><div class="cell br"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell br"></div><div class="cell given">3</div><div class="cell"></div><div class="cell br"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell bb"></div><div class="cell given bb">5</div><div class="cell given br bb">8</div><div class="cell bb"></div><div class="cell given bb">4</div><div class="cell br bb"></div><div class="cell bb"></div><div class="cell given bb">6</div><div class="cell given bb">9</div><div class="cell"></div><div class="cell given">7</div><div class="cell br"></div><div class="cell given">6</div><div class="cell"></div><div class="cell br"></div><div class="cell given">5</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell given">4</div><div class="cell br"></div><div class="cell"></div><div class="cell given">7</div><div class="cell br"></div><div class="cell given">2</div><div class="cell"></div><div class="cell"></div><div class="cell bb"></div><div class="cell given bb">3</div><div class="cell given br bb">5</div><div class="cell given bb">2</div><div class="cell given bb">8</div><div class="cell given br bb">1</div><div class="cell bb"></div><div class="cell bb"></div><div class="cell given bb">6</div><div class="cell given">2</div><div class="cell"></div><div class="cell given br">7</div><div class="cell given">1</div><div class="cell"></div><div class="cell given br">5</div><div class="cell given">9</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell given">6</div><div class="cell br"></div><div class="cell"></div><div class="cell"></div><div class="cell given br">9</div><div class="cell given">7</div><div class="cell given">1</div><div class="cell given">8</div><div class="cell"></div><div class="cell"></div><div class="cell br"></div><div class="cell"></div><div class="cell"></div><div class="cell br"></div><div class="cell"></div><div class="cell"></div><div class="cell given">2</div></div>
+<div id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>⌫</button></div>
+<p id="msg"></p>
+<script>
+let sol=[],puz=[],cur=[],given=[],sel=-1;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function ok(b,i,n){let r=Math.floor(i/9),c=i%9;
+ for(let k=0;k<9;k++){if(b[r*9+k]===n||b[k*9+c]===n)return false}
+ let br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+ for(let dr=0;dr<3;dr++)for(let dc=0;dc<3;dc++)if(b[(br+dr)*9+bc+dc]===n)return false;
+ return true}
+function fill(b){let i=b.indexOf(0);if(i<0)return true;
+ for(let n of shuffle([1,2,3,4,5,6,7,8,9]))if(ok(b,i,n)){b[i]=n;if(fill(b))return true;b[i]=0}
+ return false}
+function count(b,lim){let i=b.indexOf(0);if(i<0)return 1;let s=0;
+ for(let n=1;n<=9;n++)if(ok(b,i,n)){b[i]=n;s+=count(b,lim);b[i]=0;if(s>=lim)return s}
+ return s}
+function newGame(){
+ sol=Array(81).fill(0);fill(sol);
+ puz=sol.slice();let keep=+document.getElementById('level').value,left=81;
+ for(let i of shuffle([...Array(81).keys()])){
+   if(left<=keep)break;let t=puz[i];puz[i]=0;
+   if(count(puz.slice(),2)!==1)puz[i]=t;else left--;
+ }
+ cur=puz.slice();given=puz.map(v=>v!==0);sel=-1;
+ document.getElementById('msg').textContent='';draw();
+}
+function draw(){
+ let bd=document.getElementById('board');bd.innerHTML='';
+ let sv=sel>=0?cur[sel]:0;
+ cur.forEach((v,i)=>{
+  let d=document.createElement('div');d.className='cell';
+  if(given[i])d.classList.add('given');
+  if(i===sel)d.classList.add('sel');
+  else if(sv&&v===sv)d.classList.add('same');
+  if(i%9===2||i%9===5)d.classList.add('br');
+  if(Math.floor(i/9)===2||Math.floor(i/9)===5)d.classList.add('bb');
+  d.textContent=v||'';
+  d.onclick=()=>{sel=i;draw()};
+  bd.appendChild(d);
+ });
+}
+function put(n){
+ if(sel<0||given[sel])return;
+ cur[sel]=n;draw();
+ if(cur.every((v,i)=>v===sol[i]))document.getElementById('msg').textContent='🎉 Đúng hết rồi. Bạn thắng!';
+}
+function hint(){
+ let empty=cur.map((v,i)=>v!==sol[i]?i:-1).filter(i=>i>=0);
+ if(!empty.length)return;
+ let i=empty[Math.floor(Math.random()*empty.length)];
+ sel=i;cur[i]=sol[i];draw();
+ document.getElementById('msg').textContent='Đã gợi ý 1 ô.';
+}
+function check(){
+ let wrong=0;
+ document.querySelectorAll('.cell').forEach((d,i)=>{
+  d.classList.toggle('bad',cur[i]!==0&&cur[i]!==sol[i]);
+  if(cur[i]!==0&&cur[i]!==sol[i])wrong++;
+ });
+ let left=cur.filter(v=>v===0).length;
+ document.getElementById('msg').textContent=
+  wrong?('Có '+wrong+' ô sai, đã tô đỏ.'):
+  left?('Chưa có ô sai. Còn '+left+' ô trống.'):'🎉 Đúng hết rồi. Bạn thắng!';
+}
+let pad=document.getElementById('pad');
+for(let n=1;n<=9;n++){let b=document.createElement('button');b.textContent=n;b.onclick=()=>put(n);pad.appendChild(b)}
+let x=document.createElement('button');x.textContent='⌫';x.onclick=()=>put(0);pad.appendChild(x);
+newGame();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
