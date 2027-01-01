@@ -148,8 +148,8 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <button class="green" style="color:#fff" onclick="gCheck()">Kiểm tra</button>
 <button class="orange" style="color:#fff" onclick="gHint()">Gợi ý 1 chữ</button></div>
 <p class="clue"><b>Gợi ý:</b> <span id="gClue"></span></p>
-<div id="gWord" style="margin:18px 0"></div>
 <p id="gmsg"></p>
+<div id="gWord" style="margin:18px 0"></div>
 </section>
 <section id="sudoku" class="card hidden">
 <h2>🔢 Sudoku</h2>
@@ -367,8 +367,18 @@ function gNew(){
  gWord.split('').forEach((ch,i)=>{
   if(gMissing.has(i)){
    let inp=document.createElement('input');inp.className='ginput';inp.maxLength=1;inp.dataset.i=i;
-   inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z]/g,'');inp.className='ginput';
-    if(inp.value){let nx=box.querySelector('.ginput:not([value])');let all=[...box.querySelectorAll('.ginput')];let k=all.indexOf(inp);if(all[k+1])all[k+1].focus()}};
+   inp.oninput=()=>{
+    inp.value=inp.value.toUpperCase().replace(/[^A-Z]/g,'');
+    let msg=document.getElementById('gmsg');
+    if(!inp.value){inp.className='ginput';msg.textContent='';return}
+    let right=inp.value===gWord[i];
+    inp.className='ginput '+(right?'ok':'no');
+    let all=[...box.querySelectorAll('.ginput')];
+    let okCount=all.filter(x=>x.value===gWord[+x.dataset.i]).length;
+    if(okCount===all.length){gDone=true;msg.textContent='🎉 Đúng hết rồi! Từ là '+gWord+'. Bấm Từ mới để chơi tiếp.'}
+    else msg.textContent=(right?'✅ Chữ '+inp.value+' đúng. ':'❌ Chữ '+inp.value+' sai rồi. ')+'Đã đúng '+okCount+'/'+all.length+' chữ còn thiếu.';
+    if(right){let k=all.indexOf(inp);let next=all.slice(k+1).find(x=>x.value!==gWord[+x.dataset.i]);if(next)next.focus()}
+   };
    box.appendChild(inp);
   }else{
    let sp=document.createElement('span');sp.className='gletter';sp.textContent=ch;box.appendChild(sp);
