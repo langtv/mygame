@@ -59,7 +59,8 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .mcol{display:flex;flex-direction:column;gap:10px}
 .mbtn{width:100%;text-align:left;line-height:1.35;border-radius:12px;background:#fff;border:1px solid #bbb}
 .mbtn.word{font-weight:700;font-size:18px;text-align:center}
-.mbtn.sel{background:#fdeaa7;border-color:#d4ac0d}.mbtn.done{background:#d5f5e3;border-color:#27ae60;color:#1e8449;opacity:.65}
+.mbtn.sel{background:#fdeaa7;border-color:#d4ac0d}
+.mbtn.done{background:#d5f5e3;border-color:#27ae60;color:#1e8449;opacity:.65}
 .mbtn.wrong{background:#fadbd8;border-color:#c0392b}
 #mmsg,#hmsg,#gmsg{min-height:26px;font-size:17px;font-weight:600}
 .blanks{font-size:34px;font-weight:800;letter-spacing:6px;margin:18px 0;word-break:break-all}
@@ -72,17 +73,15 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .gletter{display:inline-flex;width:52px;height:58px;font-size:28px;font-weight:800;align-items:center;justify-content:center;margin:0 3px}
 
 #fcard{max-width:560px;min-height:240px;margin:18px auto;background:#fff;border:3px solid #d35400;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
-#fcard.back{background:#fdf2e9}
-#fmain{font-size:38px;font-weight:800;word-break:break-word}
-#fmain.clueface{font-size:24px;font-weight:600;line-height:1.45}
-#fsub{color:#888;margin-top:14px;font-size:15px}
-#fbtns{display:none;gap:12px;justify-content:center;flex-wrap:wrap}
-#fmsg{min-height:26px;font-size:17px;font-weight:600}
+#fcard.back{background:#fdf2e9}#fmain{font-size:38px;font-weight:800;word-break:break-word}
+#fmain.clueface{font-size:24px;font-weight:600;line-height:1.45}#fsub{color:#888;margin-top:14px;font-size:15px}
+#fbtns{display:none;gap:12px;justify-content:center;flex-wrap:wrap}#fmsg{min-height:26px;font-size:17px;font-weight:600}
+.ginput.ok{background:#d5f5e3}.ginput.no{background:#fadbd8}
 </style></head><body>
 <h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
-<h2>Version 1.1</h2>
+<h2>Version 1.3</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
@@ -137,6 +136,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div id="mgrid"><div class="mcol" id="mwords"></div><div class="mcol" id="mclues"></div></div>
 <p id="mmsg"></p>
 </section>
+
 <section id="hangman" class="card hidden">
 <h2>🎯 Hangman</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
@@ -148,6 +148,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div class="keys" id="hKeys"></div>
 <p id="hmsg"></p>
 </section>
+
 <section id="missing" class="card hidden">
 <h2>✏️ Missing Letters</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
@@ -155,8 +156,8 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <button class="teal" style="color:#fff" onclick="gNew()">Từ mới</button>
 <button class="orange" style="color:#fff" onclick="gHint()">Gợi ý 1 chữ</button></div>
 <p class="clue"><b>Gợi ý:</b> <span id="gClue"></span></p>
-<p id="gmsg"></p>
 <div id="gWord" style="margin:18px 0"></div>
+<p id="gmsg"></p>
 </section>
 
 <section id="flashcard" class="card hidden">
@@ -164,13 +165,12 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
 <select id="fLevel" onchange="fNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option><option value="veryhard">Rất khó (còn lại)</option></select>
 <select id="fDir" onchange="fNew()"><option value="wm" selected>Thuật ngữ → Nghĩa</option><option value="mw">Nghĩa → Thuật ngữ</option></select>
+<label style="font-size:16px">Số thẻ <input id="fCount" type="number" value="20" min="1" max="999" inputmode="numeric" style="width:72px;font-size:17px;padding:8px;border:1px solid #bbb;border-radius:9px;text-align:center" onchange="fNew()"></label>
 <button style="background:#d35400;color:#fff" onclick="fNew()">Xáo lại</button></div>
 <p id="fprog"></p>
 <div id="fcard" onclick="fFlip()"><div id="fmain"></div><div id="fsub"></div></div>
-<div id="fbtns">
-<button class="green" style="color:#fff" onclick="fMark(true)">✅ Đã nhớ</button>
-<button class="pink" style="color:#fff" onclick="fMark(false)">🔁 Chưa nhớ</button>
-</div>
+<div id="fbtns"><button class="green" style="color:#fff" onclick="fMark(true)">✅ Đã nhớ</button>
+<button class="pink" style="color:#fff" onclick="fMark(false)">🔁 Chưa nhớ</button></div>
 <p id="fmsg"></p>
 </section>
 <section id="sudoku" class="card hidden">
@@ -310,23 +310,37 @@ function sCheck(){
 /* ===== WORD MATCH ===== */
 let mPairs=[],mSel=null,mDone=0,mWrong=0,mRound=0;
 function mShuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function levelPool(id){let lv=document.getElementById(id).value;return dict.filter(x=>/^[A-Z]+$/.test(x.word)&&(lv==='easy'?(x.word.length>=4&&x.word.length<=5):lv==='medium'?(x.word.length>=6&&x.word.length<=7):lv==='hard'?(x.word.length>=8&&x.word.length<=11):(x.word.length<=3||x.word.length>=12)))}
 function mNew(){
- mRound++;mDone=0;mWrong=0;mSel=null;mPairs=mShuffle(dict.slice()).slice(0,5);
+ mRound++;mDone=0;mWrong=0;mSel=null;
+ mPairs=mShuffle(dict.slice()).slice(0,5);
  let words=mShuffle(mPairs.slice()),clues=mShuffle(mPairs.slice());
- let wl=document.getElementById('mwords'),cl=document.getElementById('mclues');wl.innerHTML='';cl.innerHTML='';
+ let wl=document.getElementById('mwords'),cl=document.getElementById('mclues');
+ wl.innerHTML='';cl.innerHTML='';
  words.forEach(it=>{let b=document.createElement('button');b.className='mbtn word';b.textContent=it.word;b.onclick=()=>mPickWord(b,it);wl.appendChild(b)});
  clues.forEach(it=>{let b=document.createElement('button');b.className='mbtn';b.textContent=it.clue;b.onclick=()=>mPickClue(b,it);cl.appendChild(b)});
  document.getElementById('mmsg').textContent='';mScore();
 }
 function mScore(){document.getElementById('mscore').textContent='Vòng '+mRound+' · Đã nối đúng '+mDone+'/5 · Sai '+mWrong+' lần'}
-function mPickWord(b,it){if(b.classList.contains('done'))return;document.querySelectorAll('#mwords .mbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');mSel={btn:b,item:it};document.getElementById('mmsg').textContent='Đã chọn '+it.word+'. Giờ bạn bấm nghĩa của nó.'}
-function mPickClue(b,it){
- let msg=document.getElementById('mmsg');if(b.classList.contains('done'))return;
- if(!mSel){msg.textContent='Bạn bấm chọn 1 thuật ngữ bên trái trước.';return}
- if(it.word===mSel.item.word){mSel.btn.classList.remove('sel');mSel.btn.classList.add('done');b.classList.add('done');mDone++;mSel=null;mScore();msg.textContent=mDone===5?'🎉 Đúng hết 5 cặp. Bạn bấm Vòng mới để chơi tiếp.':'Đúng rồi! Còn '+(5-mDone)+' cặp.'}
- else{mWrong++;mScore();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700);msg.textContent='Chưa đúng. Nghĩa này không phải của '+mSel.item.word+'.'}
+function mPickWord(b,it){
+ if(b.classList.contains('done'))return;
+ document.querySelectorAll('#mwords .mbtn').forEach(x=>x.classList.remove('sel'));
+ b.classList.add('sel');mSel={btn:b,item:it};
+ document.getElementById('mmsg').textContent='Đã chọn '+it.word+'. Giờ bạn bấm nghĩa của nó.';
 }
+function mPickClue(b,it){
+ let msg=document.getElementById('mmsg');
+ if(b.classList.contains('done'))return;
+ if(!mSel){msg.textContent='Bạn bấm chọn 1 thuật ngữ bên trái trước.';return}
+ if(it.word===mSel.item.word){
+  mSel.btn.classList.remove('sel');mSel.btn.classList.add('done');b.classList.add('done');
+  mDone++;mSel=null;mScore();
+  msg.textContent=mDone===5?'🎉 Đúng hết 5 cặp. Bạn bấm Vòng mới để chơi tiếp.':'Đúng rồi! Còn '+(5-mDone)+' cặp.';
+ }else{
+  mWrong++;mScore();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700);
+  msg.textContent='Chưa đúng. Nghĩa này không phải của '+mSel.item.word+'.';
+ }
+}
+
 /* ===== HANGMAN ===== */
 let hWord='',hGuessed=new Set(),hLives=6,hOver=false;
 function hNew(){
@@ -338,13 +352,24 @@ function hNew(){
  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{let b=document.createElement('button');b.className='key';b.textContent=ch;b.onclick=()=>hGuess(ch,b);keys.appendChild(b)});
  hDraw();
 }
-function hDraw(){document.getElementById('hBlanks').textContent=hWord.split('').map(ch=>hGuessed.has(ch)||hOver?ch:'_').join(' ');document.getElementById('hHearts').textContent='❤️'.repeat(hLives)+'🖤'.repeat(6-hLives)}
+function hDraw(){
+ document.getElementById('hBlanks').textContent=hWord.split('').map(ch=>hGuessed.has(ch)||hOver?ch:'_').join(' ');
+ document.getElementById('hHearts').textContent='❤️'.repeat(hLives)+'🖤'.repeat(6-hLives);
+}
 function hGuess(ch,b){
- if(hOver||hGuessed.has(ch))return;hGuessed.add(ch);let msg=document.getElementById('hmsg');
- if(hWord.includes(ch)){b.classList.add('good');if(hWord.split('').every(c=>hGuessed.has(c))){hOver=true;msg.textContent='🎉 Đúng rồi! Từ là '+hWord+'. Bấm Từ mới để chơi tiếp.'}else msg.textContent='Có chữ '+ch+'!'}
- else{b.classList.add('badk');hLives--;if(hLives<=0){hOver=true;msg.textContent='Hết lượt rồi. Từ đúng là '+hWord+'. Bấm Từ mới để chơi tiếp.'}else msg.textContent='Không có chữ '+ch+'. Còn '+hLives+' lượt.'}
+ if(hOver||hGuessed.has(ch))return;
+ hGuessed.add(ch);
+ let msg=document.getElementById('hmsg');
+ if(hWord.includes(ch)){b.classList.add('good');
+  if(hWord.split('').every(c=>hGuessed.has(c))){hOver=true;msg.textContent='🎉 Đúng rồi! Từ là '+hWord+'. Bấm Từ mới để chơi tiếp.'}
+  else msg.textContent='Có chữ '+ch+'!';
+ }else{b.classList.add('badk');hLives--;
+  if(hLives<=0){hOver=true;msg.textContent='Hết lượt rồi. Từ đúng là '+hWord+'. Bấm Từ mới để chơi tiếp.'}
+  else msg.textContent='Không có chữ '+ch+'. Còn '+hLives+' lượt.';
+ }
  hDraw();
 }
+
 /* ===== MISSING LETTERS ===== */
 let gWord='',gMissing=new Set(),gDone=false;
 function gNew(){
@@ -375,36 +400,35 @@ function gNew(){
  });
  let first=box.querySelector('.ginput');if(first)first.focus();
 }
+
 function gHint(){
  if(gDone)return;
  let all=[...document.querySelectorAll('.ginput')];
- let target=all.find(inp=>inp.value!==gWord[+inp.dataset.i]);if(!target)return;
+ let target=all.find(inp=>inp.value!==gWord[+inp.dataset.i]);
+ if(!target)return;
  target.value=gWord[+target.dataset.i];target.className='ginput ok';
  document.getElementById('gmsg').textContent='Đã gợi ý 1 chữ.';
- if(all.every(inp=>inp.value===gWord[+inp.dataset.i])){gDone=true;document.getElementById('gmsg').textContent='🎉 Đúng hết rồi! Từ là '+gWord+'.'}
+ if(all.every(inp=>inp.value===gWord[+inp.dataset.i])){gDone=true;document.getElementById('gmsg').textContent='🎉 Đúng rồi! Từ là '+gWord+'.'}
 }
 
+function levelPool(id){let lv=document.getElementById(id).value;return dict.filter(x=>/^[A-Z]+$/.test(x.word)&&(lv==='easy'?(x.word.length>=4&&x.word.length<=5):lv==='medium'?(x.word.length>=6&&x.word.length<=7):lv==='hard'?(x.word.length>=8&&x.word.length<=11):(x.word.length<=3||x.word.length>=12)))}
 /* ===== FLASHCARD ===== */
 let fDeck=[],fCard=null,fFlipped=false,fKnown=0,fTotal=0;
 function fNew(){
- fDeck=mShuffle(levelPool('fLevel').slice());fTotal=fDeck.length;fKnown=0;
- document.getElementById('fmsg').textContent='';
- fNext();
+ fDeck=mShuffle(levelPool('fLevel').slice());
+ let n=parseInt(document.getElementById('fCount').value)||20;if(n<1)n=1;
+ document.getElementById('fCount').value=n;fDeck=fDeck.slice(0,n);
+ fTotal=fDeck.length;fKnown=0;document.getElementById('fmsg').textContent='';fNext();
 }
 function fNext(){
  fFlipped=false;
  let card=document.getElementById('fcard'),main=document.getElementById('fmain'),sub=document.getElementById('fsub');
  document.getElementById('fbtns').style.display='none';
- if(!fDeck.length){
-  fCard=null;card.classList.remove('back');main.className='';main.textContent='🎉 Hết thẻ rồi!';
+ if(!fDeck.length){fCard=null;card.classList.remove('back');main.className='';main.textContent='🎉 Hết thẻ rồi!';
   sub.textContent='Bạn bấm Xáo lại để học vòng mới, hoặc đổi mức khác.';
-  document.getElementById('fprog').textContent='Đã nhớ '+fKnown+'/'+fTotal+' thẻ';
-  return;
- }
- fCard=fDeck[0];
- let wm=document.getElementById('fDir').value==='wm';
- card.classList.remove('back');
- main.className=wm?'':'clueface';
+  document.getElementById('fprog').textContent='Đã nhớ '+fKnown+'/'+fTotal+' thẻ';return}
+ fCard=fDeck[0];let wm=document.getElementById('fDir').value==='wm';
+ card.classList.remove('back');main.className=wm?'':'clueface';
  main.textContent=wm?fCard.word:fCard.clue;
  sub.textContent='Bấm vào thẻ để lật xem '+(wm?'nghĩa':'thuật ngữ');
  document.getElementById('fprog').textContent='Còn '+fDeck.length+' thẻ · Đã nhớ '+fKnown+'/'+fTotal;
@@ -413,22 +437,15 @@ function fFlip(){
  if(!fCard||fFlipped)return;fFlipped=true;
  let wm=document.getElementById('fDir').value==='wm';
  let card=document.getElementById('fcard'),main=document.getElementById('fmain'),sub=document.getElementById('fsub');
- card.classList.add('back');
- main.className=wm?'clueface':'';
- main.textContent=wm?fCard.clue:fCard.word;
- sub.textContent=wm?fCard.word:'';
+ card.classList.add('back');main.className=wm?'clueface':'';
+ main.textContent=wm?fCard.clue:fCard.word;sub.textContent=wm?fCard.word:'';
  document.getElementById('fbtns').style.display='flex';
 }
 function fMark(known){
- if(!fCard||!fFlipped)return;
- let msg=document.getElementById('fmsg');
- fDeck.shift();
+ if(!fCard||!fFlipped)return;let msg=document.getElementById('fmsg');fDeck.shift();
  if(known){fKnown++;msg.textContent='✅ Đã nhớ '+fCard.word+'.'}
- else{
-  let pos=Math.min(fDeck.length,3+Math.floor(Math.random()*5));
-  fDeck.splice(pos,0,fCard);
-  msg.textContent='🔁 '+fCard.word+' sẽ hiện lại sau vài thẻ nữa.';
- }
+ else{let pos=Math.min(fDeck.length,3+Math.floor(Math.random()*5));fDeck.splice(pos,0,fCard);
+  msg.textContent='🔁 '+fCard.word+' sẽ hiện lại sau vài thẻ nữa.'}
  fNext();
 }
 </script></body></html>
