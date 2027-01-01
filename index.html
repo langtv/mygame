@@ -70,11 +70,19 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .ginput{width:52px;height:58px;font-size:28px;font-weight:800;text-align:center;text-transform:uppercase;border:2px dashed #00838f;border-radius:10px;margin:0 3px}
 .ginput.ok{background:#d5f5e3}.ginput.no{background:#fadbd8}
 .gletter{display:inline-flex;width:52px;height:58px;font-size:28px;font-weight:800;align-items:center;justify-content:center;margin:0 3px}
+
+#fcard{max-width:560px;min-height:240px;margin:18px auto;background:#fff;border:3px solid #d35400;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#fcard.back{background:#fdf2e9}
+#fmain{font-size:38px;font-weight:800;word-break:break-word}
+#fmain.clueface{font-size:24px;font-weight:600;line-height:1.45}
+#fsub{color:#888;margin-top:14px;font-size:15px}
+#fbtns{display:none;gap:12px;justify-content:center;flex-wrap:wrap}
+#fmsg{min-height:26px;font-size:17px;font-weight:600}
 </style></head><body>
 <h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
-<h2>Version 1.0</h2>
+<h2>Version 1.1</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
@@ -82,6 +90,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <button class="gamebtn green" onclick="showGame('shuffle')">🔀 WORD SHUFFLE<small>Bấm các ô chữ cái bị xáo trộn để xếp lại thành từ đúng</small></button>
 <button class="gamebtn pink" onclick="showGame('hangman')">🎯 HANGMAN<small>Đoán từng chữ cái để tìm thuật ngữ bị giấu</small></button>
 <button class="gamebtn teal" onclick="showGame('missing')">✏️ MISSING LETTERS<small>Điền các chữ còn thiếu để thành thuật ngữ đúng</small></button>
+<button class="gamebtn" style="background:#d35400" onclick="showGame('flashcard')">🃏 FLASHCARD<small>Lật thẻ để ôn thuật ngữ và nghĩa của nó</small></button>
 </div>
 <p>Các trò trên dùng chung một bộ từ điển <b>Dictionary.js</b>.</p>
 <h3 class="cat">🧠 Trò chơi khác</h3>
@@ -149,6 +158,21 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <p id="gmsg"></p>
 <div id="gWord" style="margin:18px 0"></div>
 </section>
+
+<section id="flashcard" class="card hidden">
+<h2>🃏 Flashcard</h2>
+<div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
+<select id="fLevel" onchange="fNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option><option value="veryhard">Rất khó (còn lại)</option></select>
+<select id="fDir" onchange="fNew()"><option value="wm" selected>Thuật ngữ → Nghĩa</option><option value="mw">Nghĩa → Thuật ngữ</option></select>
+<button style="background:#d35400;color:#fff" onclick="fNew()">Xáo lại</button></div>
+<p id="fprog"></p>
+<div id="fcard" onclick="fFlip()"><div id="fmain"></div><div id="fsub"></div></div>
+<div id="fbtns">
+<button class="green" style="color:#fff" onclick="fMark(true)">✅ Đã nhớ</button>
+<button class="pink" style="color:#fff" onclick="fMark(false)">🔁 Chưa nhớ</button>
+</div>
+<p id="fmsg"></p>
+</section>
 <section id="sudoku" class="card hidden">
 <h2>🔢 Sudoku</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button></div>
@@ -166,7 +190,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <script src="Dictionary.js"></script>
 <script>
 function shuffleArr(a){let c=[...a];for(let i=c.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
-function showGame(name){['menu','crossword','shuffle','matching','hangman','missing','sudoku'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='matching'&&!mPairs.length)mNew();if(name==='hangman'&&!hWord)hNew();if(name==='missing'&&!gWord)gNew();if(name==='sudoku'&&!sCur.length)sInit();if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
+function showGame(name){['menu','crossword','shuffle','matching','hangman','missing','flashcard','sudoku'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='matching'&&!mPairs.length)mNew();if(name==='hangman'&&!hWord)hNew();if(name==='missing'&&!gWord)gNew();if(name==='flashcard'&&!fDeck.length)fNew();if(name==='sudoku'&&!sCur.length)sInit();if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
 
 /* ===== CROSSWORD (giữ nguyên cách chơi cũ) ===== */
 let N=22,MAX=5,b=[],pw=[],dir='across';
@@ -358,5 +382,53 @@ function gHint(){
  target.value=gWord[+target.dataset.i];target.className='ginput ok';
  document.getElementById('gmsg').textContent='Đã gợi ý 1 chữ.';
  if(all.every(inp=>inp.value===gWord[+inp.dataset.i])){gDone=true;document.getElementById('gmsg').textContent='🎉 Đúng hết rồi! Từ là '+gWord+'.'}
+}
+
+/* ===== FLASHCARD ===== */
+let fDeck=[],fCard=null,fFlipped=false,fKnown=0,fTotal=0;
+function fNew(){
+ fDeck=mShuffle(levelPool('fLevel').slice());fTotal=fDeck.length;fKnown=0;
+ document.getElementById('fmsg').textContent='';
+ fNext();
+}
+function fNext(){
+ fFlipped=false;
+ let card=document.getElementById('fcard'),main=document.getElementById('fmain'),sub=document.getElementById('fsub');
+ document.getElementById('fbtns').style.display='none';
+ if(!fDeck.length){
+  fCard=null;card.classList.remove('back');main.className='';main.textContent='🎉 Hết thẻ rồi!';
+  sub.textContent='Bạn bấm Xáo lại để học vòng mới, hoặc đổi mức khác.';
+  document.getElementById('fprog').textContent='Đã nhớ '+fKnown+'/'+fTotal+' thẻ';
+  return;
+ }
+ fCard=fDeck[0];
+ let wm=document.getElementById('fDir').value==='wm';
+ card.classList.remove('back');
+ main.className=wm?'':'clueface';
+ main.textContent=wm?fCard.word:fCard.clue;
+ sub.textContent='Bấm vào thẻ để lật xem '+(wm?'nghĩa':'thuật ngữ');
+ document.getElementById('fprog').textContent='Còn '+fDeck.length+' thẻ · Đã nhớ '+fKnown+'/'+fTotal;
+}
+function fFlip(){
+ if(!fCard||fFlipped)return;fFlipped=true;
+ let wm=document.getElementById('fDir').value==='wm';
+ let card=document.getElementById('fcard'),main=document.getElementById('fmain'),sub=document.getElementById('fsub');
+ card.classList.add('back');
+ main.className=wm?'clueface':'';
+ main.textContent=wm?fCard.clue:fCard.word;
+ sub.textContent=wm?fCard.word:'';
+ document.getElementById('fbtns').style.display='flex';
+}
+function fMark(known){
+ if(!fCard||!fFlipped)return;
+ let msg=document.getElementById('fmsg');
+ fDeck.shift();
+ if(known){fKnown++;msg.textContent='✅ Đã nhớ '+fCard.word+'.'}
+ else{
+  let pos=Math.min(fDeck.length,3+Math.floor(Math.random()*5));
+  fDeck.splice(pos,0,fCard);
+  msg.textContent='🔁 '+fCard.word+' sẽ hiện lại sau vài thẻ nữa.';
+ }
+ fNext();
 }
 </script></body></html>
