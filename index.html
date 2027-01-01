@@ -11,7 +11,7 @@ h1{margin:6px 0}.sub{color:#7f8c8d;margin:0 0 18px}.card{background:#fff;max-wid
 .menu{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:24px 0}
 .gamebtn{width:300px;min-height:150px;font-size:22px;line-height:1.35;border-radius:16px;color:#fff;cursor:pointer;border:none;padding:20px}
 .gamebtn small{display:block;font-size:15px;font-weight:400;margin-top:8px;opacity:.95}
-.blue{background:#2980b9}.green{background:#27ae60}.orange{background:#e67e22}.gray{background:#7f8c8d}
+.blue{background:#2980b9}.green{background:#27ae60}.orange{background:#e67e22}.orange{background:#e67e22}.gray{background:#7f8c8d}
 button,select{font-size:16px;padding:11px 16px;border-radius:9px;border:none;cursor:pointer;font-weight:600}
 select{border:1px solid #bbb;background:#fff}
 .topbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
@@ -34,6 +34,16 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .tile.used{opacity:.18;pointer-events:none}.slot{background:#eef6fb;border-style:dashed}
 .score{font-size:17px;font-weight:700}
 @media(max-width:600px){td{width:29px;height:29px}.tile{width:44px;height:50px;font-size:23px}.card{padding:14px}}
+
+/* Sudoku */
+#sboard{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,450px);margin:0 auto;border:3px solid #2c3e50;background:#fff}
+.scell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,26px);border:1px solid #d5dbdb;cursor:pointer;user-select:none}
+.scell.given{font-weight:700;background:#eef2f5}.scell.sel{background:#fdeaa7}
+.scell.same{background:#d6eaf8}.scell.bad{color:#c0392b;background:#fadbd8}
+.scell.br{border-right:3px solid #2c3e50}.scell.bb{border-bottom:3px solid #2c3e50}
+#spad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(94vw,450px);margin:14px auto}
+#spad button{font-size:22px;padding:12px 0}
+#smsg{min-height:26px;font-size:17px;font-weight:600}
 </style></head><body>
 <h1>BỘ TRÒ CHƠI THUẬT NGỮ CNTT</h1><p class="sub">Ôn tập thuật ngữ tiếng Anh chuyên ngành Công nghệ thông tin</p>
 
@@ -42,6 +52,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div class="menu">
 <button class="gamebtn blue" onclick="showGame('crossword')">🧩 CROSSWORD<small>Điền từ vào ô chữ ngang và dọc theo gợi ý</small></button>
 <button class="gamebtn green" onclick="showGame('shuffle')">🔀 WORD SHUFFLE<small>Bấm các ô chữ cái bị xáo trộn để xếp lại thành từ đúng</small></button>
+<button class="gamebtn orange" onclick="showGame('sudoku')">🔢 SUDOKU<small>Điền số 1 đến 9 vào mỗi hàng, mỗi cột và mỗi ô vuông 3×3</small></button>
 </div>
 <p>Hai trò dùng chung một bộ từ điển <b>Dictionary.js</b>.</p>
 </section>
@@ -73,10 +84,25 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div id="wsMsg" class="msg"></div>
 </section>
 
+
+<section id="sudoku" class="card hidden">
+<h2>🔢 Sudoku</h2>
+<div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button></div>
+<p class="sub">Điền số 1 đến 9 vào mỗi hàng, mỗi cột và mỗi ô vuông 3×3</p>
+<div class="topbtns">
+<select id="slevel"><option value="38">Dễ</option><option value="30" selected>Trung bình</option><option value="24">Khó</option></select>
+<button onclick="sNew()">Ván mới</button>
+<button onclick="sHint()">Gợi ý</button>
+<button onclick="sCheck()">Kiểm tra</button>
+</div>
+<div id="sboard"></div>
+<div id="spad"></div>
+<p id="smsg"></p>
+</section>
 <script src="Dictionary.js"></script>
 <script>
 function shuffleArr(a){let c=[...a];for(let i=c.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
-function showGame(name){['menu','crossword','shuffle'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
+function showGame(name){['menu','crossword','shuffle','sudoku'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='sudoku'&&!sCur.length)sInit();if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
 
 /* ===== CROSSWORD (giữ nguyên cách chơi cũ) ===== */
 let N=22,MAX=5,b=[],pw=[],dir='across';
@@ -122,4 +148,73 @@ function wsCheck(){if(wsSolved)return;let guess=wsPicked.map(x=>x.ch).join(''),m
  if(guess.length<wsWord.length){m.style.color='#e67e22';m.textContent='Bạn xếp đủ '+wsWord.length+' chữ rồi hãy kiểm tra nhé.';return}
  if(guess===wsWord){wsSolved=true;wsScore+=wsWord.length*10;wsDone++;document.getElementById('wsScore').textContent=wsScore;document.getElementById('wsDone').textContent=wsDone;m.style.color='#27ae60';m.textContent='🎉 Đúng rồi! Từ là '+wsWord+'. Bấm “Từ tiếp theo” để chơi tiếp.'}
  else{m.style.color='#c0392b';m.textContent='Chưa đúng. Bạn bấm vào chữ ở hàng trên để trả lại, rồi xếp lại nhé.'}}
+
+/* ===== SUDOKU ===== */
+let sSol=[],sPuz=[],sCur=[],sGiven=[],sSel=-1;
+function sShuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sOk(b,i,n){let r=Math.floor(i/9),c=i%9;
+ for(let k=0;k<9;k++){if(b[r*9+k]===n||b[k*9+c]===n)return false}
+ let br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+ for(let dr=0;dr<3;dr++)for(let dc=0;dc<3;dc++)if(b[(br+dr)*9+bc+dc]===n)return false;
+ return true}
+function sFill(b){let i=b.indexOf(0);if(i<0)return true;
+ for(let n of sShuffle([1,2,3,4,5,6,7,8,9]))if(sOk(b,i,n)){b[i]=n;if(sFill(b))return true;b[i]=0}
+ return false}
+function sCount(b,lim){let i=b.indexOf(0);if(i<0)return 1;let s=0;
+ for(let n=1;n<=9;n++)if(sOk(b,i,n)){b[i]=n;s+=sCount(b,lim);b[i]=0;if(s>=lim)return s}
+ return s}
+function sInit(){
+ let pad=document.getElementById('spad');pad.innerHTML='';
+ for(let n=1;n<=9;n++){let b=document.createElement('button');b.textContent=n;b.onclick=()=>sPut(n);pad.appendChild(b)}
+ let x=document.createElement('button');x.textContent='⌫';x.onclick=()=>sPut(0);pad.appendChild(x);
+ sNew();
+}
+function sNew(){
+ sSol=Array(81).fill(0);sFill(sSol);
+ sPuz=sSol.slice();let keep=+document.getElementById('slevel').value,left=81;
+ for(let i of sShuffle([...Array(81).keys()])){
+   if(left<=keep)break;let t=sPuz[i];sPuz[i]=0;
+   if(sCount(sPuz.slice(),2)!==1)sPuz[i]=t;else left--;
+ }
+ sCur=sPuz.slice();sGiven=sPuz.map(v=>v!==0);sSel=-1;
+ document.getElementById('smsg').textContent='';sDraw();
+}
+function sDraw(){
+ let bd=document.getElementById('sboard');bd.innerHTML='';
+ let sv=sSel>=0?sCur[sSel]:0;
+ sCur.forEach((v,i)=>{
+  let d=document.createElement('div');d.className='scell';
+  if(sGiven[i])d.classList.add('given');
+  if(i===sSel)d.classList.add('sel');
+  else if(sv&&v===sv)d.classList.add('same');
+  if(i%9===2||i%9===5)d.classList.add('br');
+  if(Math.floor(i/9)===2||Math.floor(i/9)===5)d.classList.add('bb');
+  d.textContent=v||'';
+  d.onclick=()=>{sSel=i;sDraw()};
+  bd.appendChild(d);
+ });
+}
+function sPut(n){
+ if(sSel<0||sGiven[sSel])return;
+ sCur[sSel]=n;sDraw();
+ if(sCur.every((v,i)=>v===sSol[i]))document.getElementById('smsg').textContent='🎉 Đúng hết rồi. Bạn thắng!';
+}
+function sHint(){
+ let empty=sCur.map((v,i)=>v!==sSol[i]?i:-1).filter(i=>i>=0);
+ if(!empty.length)return;
+ let i=empty[Math.floor(Math.random()*empty.length)];
+ sSel=i;sCur[i]=sSol[i];sDraw();
+ document.getElementById('smsg').textContent='Đã gợi ý 1 ô.';
+}
+function sCheck(){
+ let wrong=0;
+ document.querySelectorAll('.scell').forEach((d,i)=>{
+  d.classList.toggle('bad',sCur[i]!==0&&sCur[i]!==sSol[i]);
+  if(sCur[i]!==0&&sCur[i]!==sSol[i])wrong++;
+ });
+ let left=sCur.filter(v=>v===0).length;
+ document.getElementById('smsg').textContent=
+  wrong?('Có '+wrong+' ô sai, đã tô đỏ.'):
+  left?('Chưa có ô sai. Còn '+left+' ô trống.'):'🎉 Đúng hết rồi. Bạn thắng!';
+}
 </script></body></html>
