@@ -77,9 +77,9 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <h2>Bạn muốn chơi trò nào?</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
+<button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
 <button class="gamebtn blue" onclick="showGame('crossword')">🧩 CROSSWORD<small>Điền từ vào ô chữ ngang và dọc theo gợi ý</small></button>
 <button class="gamebtn green" onclick="showGame('shuffle')">🔀 WORD SHUFFLE<small>Bấm các ô chữ cái bị xáo trộn để xếp lại thành từ đúng</small></button>
-<button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
 <button class="gamebtn pink" onclick="showGame('hangman')">🎯 HANGMAN<small>Đoán từng chữ cái để tìm thuật ngữ bị giấu</small></button>
 <button class="gamebtn teal" onclick="showGame('missing')">✏️ MISSING LETTERS<small>Điền các chữ còn thiếu để thành thuật ngữ đúng</small></button>
 </div>
@@ -131,7 +131,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <section id="hangman" class="card hidden">
 <h2>🎯 Hangman</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
-<select id="hLevel" onchange="hNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option></select>
+<select id="hLevel" onchange="hNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option><option value="veryhard">Rất khó (còn lại)</option></select>
 <button class="pink" style="color:#fff" onclick="hNew()">Từ mới</button></div>
 <p class="clue"><b>Gợi ý:</b> <span id="hClue"></span></p>
 <p class="hearts" id="hHearts"></p>
@@ -142,7 +142,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <section id="missing" class="card hidden">
 <h2>✏️ Missing Letters</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
-<select id="gLevel" onchange="gNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option></select>
+<select id="gLevel" onchange="gNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option><option value="veryhard">Rất khó (còn lại)</option></select>
 <button class="teal" style="color:#fff" onclick="gNew()">Từ mới</button>
 <button class="orange" style="color:#fff" onclick="gHint()">Gợi ý 1 chữ</button></div>
 <p class="clue"><b>Gợi ý:</b> <span id="gClue"></span></p>
@@ -286,7 +286,7 @@ function sCheck(){
 /* ===== WORD MATCH ===== */
 let mPairs=[],mSel=null,mDone=0,mWrong=0,mRound=0;
 function mShuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function levelPool(id){let lv=document.getElementById(id).value;return dict.filter(x=>/^[A-Z]+$/.test(x.word)&&(lv==='easy'?(x.word.length>=4&&x.word.length<=5):lv==='medium'?(x.word.length>=6&&x.word.length<=7):(x.word.length>=8&&x.word.length<=11)))}
+function levelPool(id){let lv=document.getElementById(id).value;return dict.filter(x=>/^[A-Z]+$/.test(x.word)&&(lv==='easy'?(x.word.length>=4&&x.word.length<=5):lv==='medium'?(x.word.length>=6&&x.word.length<=7):lv==='hard'?(x.word.length>=8&&x.word.length<=11):(x.word.length<=3||x.word.length>=12)))}
 function mNew(){
  mRound++;mDone=0;mWrong=0;mSel=null;mPairs=mShuffle(dict.slice()).slice(0,5);
  let words=mShuffle(mPairs.slice()),clues=mShuffle(mPairs.slice());
@@ -327,7 +327,7 @@ function gNew(){
  let lv=document.getElementById('gLevel').value;
  let pool=levelPool('gLevel'),it=pool[Math.floor(Math.random()*pool.length)];
  gWord=it.word;gDone=false;
- let n=lv==='easy'?1:lv==='medium'?2:Math.ceil(gWord.length/3);
+ let n=lv==='easy'?1:lv==='medium'?2:lv==='hard'?Math.ceil(gWord.length/3):(gWord.length<=3?1:Math.ceil(gWord.length/2));
  gMissing=new Set();while(gMissing.size<n)gMissing.add(Math.floor(Math.random()*gWord.length));
  document.getElementById('gClue').textContent=it.clue+' ('+gWord.length+' chữ cái, thiếu '+n+' chữ)';
  document.getElementById('gmsg').textContent='';
@@ -359,4 +359,5 @@ function gHint(){
  document.getElementById('gmsg').textContent='Đã gợi ý 1 chữ.';
  if(all.every(inp=>inp.value===gWord[+inp.dataset.i])){gDone=true;document.getElementById('gmsg').textContent='🎉 Đúng hết rồi! Từ là '+gWord+'.'}
 }
-</script></body></html>
+</script><p id="version" style="text-align:center;color:#999;font-size:13px;margin:18px 0">Phiên bản 1</p>
+</body></html>
