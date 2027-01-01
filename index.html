@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bộ trò chơi thuật ngữ CNTT</title>
+<title>Bộ trò chơi</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,17 +53,33 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .n8{color:#6e5100}
 .n9{color:#1a5276}
 #smsg{min-height:26px;font-size:17px;font-weight:600}
+
+.cat{font-size:20px;margin:22px 0 4px;color:#2c3e50}
+.purple{background:#8e44ad}
+#mgrid{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;max-width:760px;margin:14px auto;text-align:left}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mbtn{width:100%;text-align:left;line-height:1.35;border-radius:12px;background:#fff}
+.mbtn.word{font-weight:700;font-size:18px;text-align:center}
+.mbtn.sel{background:#fdeaa7;border-color:#d4ac0d}
+.mbtn.done{background:#d5f5e3;border-color:#27ae60;color:#1e8449;opacity:.65}
+.mbtn.wrong{background:#fadbd8;border-color:#c0392b}
+#mmsg{min-height:26px;font-size:17px;font-weight:600}
 </style></head><body>
-<h1>BỘ TRÒ CHƠI THUẬT NGỮ CNTT</h1><p class="sub">Ôn tập thuật ngữ tiếng Anh chuyên ngành Công nghệ thông tin</p>
+<h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
 <h2>Bạn muốn chơi trò nào?</h2>
+<h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn blue" onclick="showGame('crossword')">🧩 CROSSWORD<small>Điền từ vào ô chữ ngang và dọc theo gợi ý</small></button>
 <button class="gamebtn green" onclick="showGame('shuffle')">🔀 WORD SHUFFLE<small>Bấm các ô chữ cái bị xáo trộn để xếp lại thành từ đúng</small></button>
+<button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
+</div>
+<p>Ba trò trên dùng chung một bộ từ điển <b>Dictionary.js</b>.</p>
+<h3 class="cat">🧠 Trò chơi khác</h3>
+<div class="menu">
 <button class="gamebtn orange" onclick="showGame('sudoku')">🔢 SUDOKU<small>Điền số 1 đến 9 vào mỗi hàng, mỗi cột và mỗi ô vuông 3×3</small></button>
 </div>
-<p>Hai trò dùng chung một bộ từ điển <b>Dictionary.js</b>.</p>
 </section>
 
 <section id="crossword" class="card hidden">
@@ -94,6 +110,16 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 </section>
 
 
+
+<section id="matching" class="card hidden">
+<h2>🔗 Word Match</h2>
+<div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
+<button class="purple" style="color:#fff" onclick="mNew()">Vòng mới</button></div>
+<p class="sub">Bấm 1 thuật ngữ bên trái, rồi bấm nghĩa đúng của nó bên phải</p>
+<p id="mscore"></p>
+<div id="mgrid"><div class="mcol" id="mwords"></div><div class="mcol" id="mclues"></div></div>
+<p id="mmsg"></p>
+</section>
 <section id="sudoku" class="card hidden">
 <h2>🔢 Sudoku</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button></div>
@@ -111,7 +137,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <script src="Dictionary.js"></script>
 <script>
 function shuffleArr(a){let c=[...a];for(let i=c.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
-function showGame(name){['menu','crossword','shuffle','sudoku'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='sudoku'&&!sCur.length)sInit();if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
+function showGame(name){['menu','crossword','shuffle','matching','sudoku'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='sudoku'&&!sCur.length)sInit();if(name==='matching'&&!mPairs.length)mNew();if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
 
 /* ===== CROSSWORD (giữ nguyên cách chơi cũ) ===== */
 let N=22,MAX=5,b=[],pw=[],dir='across';
@@ -199,12 +225,7 @@ function sDraw(){
   if(i%9===2||i%9===5)d.classList.add('br');
   if(Math.floor(i/9)===2||Math.floor(i/9)===5)d.classList.add('bb');
   if(v)d.classList.add('n'+v);d.textContent=v||'';
-  d.onclick=()=>{
-   let now=Date.now();
-   if(i===sLastCell&&now-sLastTap<450&&!sGiven[i]){sCur[i]=0;sLastTap=0;sLastCell=-1}
-   else{sLastTap=now;sLastCell=i}
-   sSel=i;sDraw();
-  };
+  d.onclick=()=>{let now=Date.now();if(i===sLastCell&&now-sLastTap<450&&!sGiven[i]){sCur[i]=0;sLastTap=0;sLastCell=-1}else{sLastTap=now;sLastCell=i}sSel=i;sDraw()};
   bd.appendChild(d);
  });
 }
@@ -218,8 +239,7 @@ function sHint(){
  if(sSel<0){msg.textContent='Bạn bấm chọn 1 ô trước, rồi bấm Gợi ý.';return}
  if(sGiven[sSel]){msg.textContent='Ô này là số cho sẵn. Bạn chọn 1 ô trống nhé.';return}
  if(sCur[sSel]===sSol[sSel]){msg.textContent='Ô bạn chọn đã đúng rồi.';return}
- sCur[sSel]=sSol[sSel];sDraw();
- msg.textContent='Đã gợi ý đúng ô bạn chọn.';
+ sCur[sSel]=sSol[sSel];sDraw();msg.textContent='Đã gợi ý đúng ô bạn chọn.';
  if(sCur.every((v,i)=>v===sSol[i]))msg.textContent='🎉 Đúng hết rồi. Bạn thắng!';
 }
 function sCheck(){
@@ -232,5 +252,49 @@ function sCheck(){
  document.getElementById('smsg').textContent=
   wrong?('Có '+wrong+' ô sai, đã tô đỏ.'):
   left?('Chưa có ô sai. Còn '+left+' ô trống.'):'🎉 Đúng hết rồi. Bạn thắng!';
+}
+
+/* ===== MATCHING: NỐI TỪ VỚI NGHĨA ===== */
+let mPairs=[],mSel=null,mDone=0,mWrong=0,mRound=0;
+function mShuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mNew(){
+ mRound++;mDone=0;mWrong=0;mSel=null;
+ mPairs=mShuffle(dict.slice()).slice(0,5);
+ let words=mShuffle(mPairs.slice()), clues=mShuffle(mPairs.slice());
+ let wl=document.getElementById('mwords'),cl=document.getElementById('mclues');
+ wl.innerHTML='';cl.innerHTML='';
+ words.forEach(it=>{
+  let b=document.createElement('button');b.className='mbtn word';b.textContent=it.word;b.dataset.word=it.word;
+  b.onclick=()=>mPickWord(b,it);wl.appendChild(b);
+ });
+ clues.forEach(it=>{
+  let b=document.createElement('button');b.className='mbtn';b.textContent=it.clue;b.dataset.word=it.word;
+  b.onclick=()=>mPickClue(b,it);cl.appendChild(b);
+ });
+ document.getElementById('mmsg').textContent='';
+ mScore();
+}
+function mScore(){
+ document.getElementById('mscore').textContent='Vòng '+mRound+' · Đã nối đúng '+mDone+'/5 · Sai '+mWrong+' lần';
+}
+function mPickWord(b,it){
+ if(b.classList.contains('done'))return;
+ document.querySelectorAll('#mwords .mbtn').forEach(x=>x.classList.remove('sel'));
+ b.classList.add('sel');mSel={btn:b,item:it};
+ document.getElementById('mmsg').textContent='Đã chọn '+it.word+'. Giờ bạn bấm nghĩa của nó.';
+}
+function mPickClue(b,it){
+ let msg=document.getElementById('mmsg');
+ if(b.classList.contains('done'))return;
+ if(!mSel){msg.textContent='Bạn bấm chọn 1 thuật ngữ bên trái trước.';return}
+ if(it.word===mSel.item.word){
+  mSel.btn.classList.remove('sel');mSel.btn.classList.add('done');b.classList.add('done');
+  mDone++;mSel=null;mScore();
+  msg.textContent=mDone===5?'🎉 Đúng hết 5 cặp. Bạn bấm Vòng mới để chơi tiếp.':'Đúng rồi! Còn '+(5-mDone)+' cặp.';
+ }else{
+  mWrong++;mScore();
+  b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700);
+  msg.textContent='Chưa đúng. Nghĩa này không phải của '+mSel.item.word+'.';
+ }
 }
 </script></body></html>
