@@ -38,8 +38,8 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 /* Sudoku */
 #sboard{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,450px);margin:0 auto;border:3px solid #2c3e50;background:#fff}
 .scell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,26px);border:1px solid #d5dbdb;cursor:pointer;user-select:none}
-.scell.given{font-weight:700;background:#eef2f5}.scell.sel{background:#fdeaa7}
-.scell.same{background:#d6eaf8}.scell.bad{background:#fadbd8;text-decoration:underline}
+.scell.given{font-weight:700;background:#eef2f5}.scell.sel{background:#f5b041;outline:3px solid #b9770e;outline-offset:-3px}
+.scell.same{background:#f9e79f}.scell.bad{background:#fadbd8;text-decoration:underline}
 .scell.br{border-right:3px solid #2c3e50}.scell.bb{border-bottom:3px solid #2c3e50}
 #spad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(94vw,450px);margin:14px auto}
 #spad button{font-size:22px;padding:12px 0}
