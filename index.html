@@ -39,10 +39,19 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 #sboard{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,450px);margin:0 auto;border:3px solid #2c3e50;background:#fff}
 .scell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.5vw,26px);border:1px solid #d5dbdb;cursor:pointer;user-select:none}
 .scell.given{font-weight:700;background:#eef2f5}.scell.sel{background:#fdeaa7}
-.scell.same{background:#d6eaf8}.scell.bad{color:#c0392b;background:#fadbd8}
+.scell.same{background:#d6eaf8}.scell.bad{background:#fadbd8;text-decoration:underline}
 .scell.br{border-right:3px solid #2c3e50}.scell.bb{border-bottom:3px solid #2c3e50}
 #spad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(94vw,450px);margin:14px auto}
 #spad button{font-size:22px;padding:12px 0}
+.n1{color:#c0392b}
+.n2{color:#2471a3}
+.n3{color:#1e8449}
+.n4{color:#7d3c98}
+.n5{color:#ca6f1e}
+.n6{color:#117a65}
+.n7{color:#b03a5b}
+.n8{color:#6e5100}
+.n9{color:#1a5276}
 #smsg{min-height:26px;font-size:17px;font-weight:600}
 </style></head><body>
 <h1>BỘ TRÒ CHƠI THUẬT NGỮ CNTT</h1><p class="sub">Ôn tập thuật ngữ tiếng Anh chuyên ngành Công nghệ thông tin</p>
@@ -165,7 +174,7 @@ function sCount(b,lim){let i=b.indexOf(0);if(i<0)return 1;let s=0;
  return s}
 function sInit(){
  let pad=document.getElementById('spad');pad.innerHTML='';
- for(let n=1;n<=9;n++){let b=document.createElement('button');b.textContent=n;b.onclick=()=>sPut(n);pad.appendChild(b)}
+ for(let n=1;n<=9;n++){let b=document.createElement('button');b.textContent=n;b.className='n'+n;b.style.fontWeight='700';b.onclick=()=>sPut(n);pad.appendChild(b)}
  let x=document.createElement('button');x.textContent='⌫';x.onclick=()=>sPut(0);pad.appendChild(x);
  sNew();
 }
@@ -189,7 +198,7 @@ function sDraw(){
   else if(sv&&v===sv)d.classList.add('same');
   if(i%9===2||i%9===5)d.classList.add('br');
   if(Math.floor(i/9)===2||Math.floor(i/9)===5)d.classList.add('bb');
-  d.textContent=v||'';
+  if(v)d.classList.add('n'+v);d.textContent=v||'';
   d.onclick=()=>{sSel=i;sDraw()};
   bd.appendChild(d);
  });
