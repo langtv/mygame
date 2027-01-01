@@ -209,11 +209,13 @@ function sPut(n){
  if(sCur.every((v,i)=>v===sSol[i]))document.getElementById('smsg').textContent='🎉 Đúng hết rồi. Bạn thắng!';
 }
 function sHint(){
- let empty=sCur.map((v,i)=>v!==sSol[i]?i:-1).filter(i=>i>=0);
- if(!empty.length)return;
- let i=empty[Math.floor(Math.random()*empty.length)];
- sSel=i;sCur[i]=sSol[i];sDraw();
- document.getElementById('smsg').textContent='Đã gợi ý 1 ô.';
+ let msg=document.getElementById('smsg');
+ if(sSel<0){msg.textContent='Bạn bấm chọn 1 ô trước, rồi bấm Gợi ý.';return}
+ if(sGiven[sSel]){msg.textContent='Ô này là số cho sẵn. Bạn chọn 1 ô trống nhé.';return}
+ if(sCur[sSel]===sSol[sSel]){msg.textContent='Ô bạn chọn đã đúng rồi.';return}
+ sCur[sSel]=sSol[sSel];sDraw();
+ msg.textContent='Đã gợi ý đúng ô bạn chọn.';
+ if(sCur.every((v,i)=>v===sSol[i]))msg.textContent='🎉 Đúng hết rồi. Bạn thắng!';
 }
 function sCheck(){
  let wrong=0;
