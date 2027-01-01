@@ -83,11 +83,21 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .qopt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;font-size:18px;font-weight:700;background:#fff;border:1px solid #bbb;border-radius:12px}
 .qopt.right{background:#d5f5e3;border-color:#27ae60;color:#1e8449}
 .qopt.wrong{background:#fadbd8;border-color:#c0392b;color:#c0392b}
+#jboard{display:grid;gap:2px;max-width:520px;margin:14px auto;background:#d5dbdb;padding:4px;border-radius:12px}
+.jslot{aspect-ratio:1;background:#eaeded;border-radius:4px;position:relative}
+.jslot.over{outline:3px solid #16a085;outline-offset:-3px}
+#jtray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px;margin:14px auto;min-height:60px}
+.jpiece{border-radius:5px;cursor:grab;touch-action:none;box-shadow:0 2px 6px rgba(0,0,0,.25);background-repeat:no-repeat}
+.jpiece.placed{position:absolute;inset:0;cursor:default;box-shadow:none}
+.jpiece.dragging{position:fixed;z-index:99;pointer-events:none;opacity:.92}
+.jpiece.sel{outline:3px solid #f39c12;outline-offset:-3px}
+#jmsg{min-height:26px;font-size:17px;font-weight:600}
+#jorig{max-width:180px;border-radius:10px;display:none;margin:8px auto}
 </style></head><body>
 <h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
-<h2>Version 1.4</h2>
+<h2>Version 2.0</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
@@ -101,6 +111,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <h3 class="cat">🧠 Trò chơi khác</h3>
 <div class="menu">
 <button class="gamebtn orange" onclick="showGame('sudoku')">🔢 SUDOKU<small>Điền số 1 đến 9 vào mỗi hàng, mỗi cột và mỗi ô vuông 3×3</small></button>
+<button class="gamebtn" style="background:#16a085" onclick="showGame('jigsaw')">🧩 JIGSAW<small>Kéo thả các mảnh của ảnh bạn chọn để xếp lại hình gốc</small></button>
 </div>
 </section>
 
@@ -198,10 +209,25 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div id="spad"></div>
 <p id="smsg"></p>
 </section>
+
+<section id="jigsaw" class="card hidden">
+<h2>🧩 Jigsaw</h2>
+<div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
+<select id="jLevel" onchange="jStart()"><option value="3" selected>Dễ (3×3)</option><option value="4">Trung bình (4×4)</option><option value="5">Khó (5×5)</option></select>
+<label style="background:#16a085;color:#fff;padding:10px 16px;border-radius:10px;font-size:16px;cursor:pointer">📷 Chọn ảnh<input id="jFile" type="file" accept="image/*" style="display:none" onchange="jPick(this)"></label>
+<button class="orange" style="color:#fff" onclick="jStart()">Xáo lại</button>
+<button class="purple" style="color:#fff" onclick="jPeek()">Xem hình gốc</button></div>
+<p id="jprog"></p>
+<img id="jorig" alt="Hình gốc">
+<div id="jboard"></div>
+<p class="sub">Kéo mảnh ghép ở dưới thả vào ô đúng. Hoặc bấm chọn 1 mảnh rồi bấm vào ô.</p>
+<div id="jtray"></div>
+<p id="jmsg"></p>
+</section>
 <script src="Dictionary.js"></script>
 <script>
 function shuffleArr(a){let c=[...a];for(let i=c.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
-function showGame(name){['menu','crossword','shuffle','matching','hangman','missing','flashcard','sudoku'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='matching'&&!mPairs.length)mNew();if(name==='hangman'&&!hWord)hNew();if(name==='missing'&&!gWord)gNew();if(name==='flashcard'&&!fDeck.length)fNew();if(name==='sudoku'&&!sCur.length)sInit();if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
+function showGame(name){['menu','crossword','shuffle','matching','hangman','missing','flashcard','sudoku','jigsaw'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==name));window.scrollTo(0,0);if(name==='matching'&&!mPairs.length)mNew();if(name==='hangman'&&!hWord)hNew();if(name==='missing'&&!gWord)gNew();if(name==='flashcard'&&!fDeck.length)fNew();if(name==='sudoku'&&!sCur.length)sInit();if(name==='crossword'&&!pw.length)cwStart();if(name==='shuffle'&&!wsWord)wsNew()}
 
 /* ===== CROSSWORD (giữ nguyên cách chơi cũ) ===== */
 let N=22,MAX=5,b=[],pw=[],dir='across';
@@ -466,12 +492,10 @@ function qStart(){
  qList=mShuffle(fLearned.slice());qIdx=0;qScore=0;
  document.getElementById('fend').style.display='none';
  document.getElementById('fcard').style.display='none';
- document.getElementById('qbox').style.display='block';
- qShow();
+ document.getElementById('qbox').style.display='block';qShow();
 }
 function qShow(){
- qLock=false;
- let it=qList[qIdx];
+ qLock=false;let it=qList[qIdx];
  document.getElementById('qprog').textContent='Câu '+(qIdx+1)+'/'+qList.length+' · Đúng '+qScore;
  document.getElementById('qClue').textContent=it.clue;
  document.getElementById('qmsg').textContent='';
@@ -481,8 +505,7 @@ function qShow(){
  opts.forEach(o=>{
   let b=document.createElement('button');b.className='qopt';b.textContent=o.word;
   b.onclick=()=>{
-   if(qLock)return;qLock=true;
-   let msg=document.getElementById('qmsg');
+   if(qLock)return;qLock=true;let msg=document.getElementById('qmsg');
    if(o.word===it.word){b.classList.add('right');qScore++;msg.textContent='✅ Đúng rồi!'}
    else{b.classList.add('wrong');msg.textContent='❌ Sai rồi. Đáp án đúng là '+it.word+'.';
     [...box.children].forEach(x=>{if(x.textContent===it.word)x.classList.add('right')})}
@@ -500,5 +523,84 @@ function qEnd(){
  sub.textContent=qScore===qList.length?'Nhớ hết rồi, giỏi quá!':qScore>=qList.length*0.7?'Nhớ khá tốt rồi.':'Học lại một vòng nữa sẽ nhớ hơn.';
  document.getElementById('fprog').textContent='Quiz xong rồi';
  document.getElementById('fend').style.display='flex';
+}
+/* ===== JIGSAW ===== */
+let jImg='',jN=3,jPlaced=0,jSel=null,jStartTime=0;
+function jPick(inp){
+ if(!inp.files||!inp.files[0])return;
+ if(jImg)URL.revokeObjectURL(jImg);
+ jImg=URL.createObjectURL(inp.files[0]);
+ document.getElementById('jorig').src=jImg;jStart();
+}
+function jPeek(){let o=document.getElementById('jorig');o.style.display=o.style.display==='block'?'none':'block'}
+function jStart(){
+ let msg=document.getElementById('jmsg');
+ if(!jImg){msg.textContent='Bạn bấm nút 📷 Chọn ảnh để lấy 1 tấm ảnh trong máy trước nhé.';return}
+ jN=+document.getElementById('jLevel').value;jPlaced=0;jSel=null;jStartTime=Date.now();
+ let board=document.getElementById('jboard'),tray=document.getElementById('jtray');
+ board.innerHTML='';tray.innerHTML='';
+ board.style.gridTemplateColumns='repeat('+jN+',1fr)';
+ let size=Math.min(520,window.innerWidth-70),piece=Math.floor(size/jN)-8;
+ for(let i=0;i<jN*jN;i++){
+  let slot=document.createElement('div');slot.className='jslot';slot.dataset.i=i;
+  slot.onclick=()=>{if(jSel)jPlace(jSel,slot)};
+  board.appendChild(slot);
+ }
+ mShuffle([...Array(jN*jN).keys()]).forEach(i=>{
+  let r=Math.floor(i/jN),c=i%jN;
+  let p=document.createElement('div');p.className='jpiece';p.dataset.i=i;
+  p.style.width=piece+'px';p.style.height=piece+'px';
+  p.style.backgroundImage='url('+jImg+')';
+  p.style.backgroundSize=(jN*100)+'% '+(jN*100)+'%';
+  p.style.backgroundPosition=(c/(jN-1)*100)+'% '+(r/(jN-1)*100)+'%';
+  p.addEventListener('pointerdown',e=>jDrag(e,p));
+  tray.appendChild(p);
+ });
+ msg.textContent='';jProg();
+}
+function jProg(){document.getElementById('jprog').textContent='Đã xếp đúng '+jPlaced+'/'+(jN*jN)+' mảnh'}
+function jPlace(p,slot){
+ let msg=document.getElementById('jmsg');
+ if(slot.children.length)return false;
+ if(+p.dataset.i!==+slot.dataset.i){msg.textContent='Mảnh này không thuộc ô đó. Bạn thử ô khác nhé.';return false}
+ p.classList.remove('sel');p.classList.add('placed');
+ p.style.width='100%';p.style.height='100%';
+ slot.appendChild(p);jPlaced++;jSel=null;jProg();
+ if(jPlaced===jN*jN){
+  let sec=Math.round((Date.now()-jStartTime)/1000);
+  msg.textContent='🎉 Xếp xong rồi! Đúng hình gốc trong '+sec+' giây. Bấm Xáo lại hoặc chọn ảnh khác để chơi tiếp.';
+  document.getElementById('jorig').style.display='none';
+ }else msg.textContent='Đúng rồi! Còn '+(jN*jN-jPlaced)+' mảnh.';
+ return true;
+}
+function jDrag(e,p){
+ if(p.classList.contains('placed'))return;
+ e.preventDefault();
+ let startX=e.clientX,startY=e.clientY,moved=false;
+ let rect=p.getBoundingClientRect(),w=rect.width,h=rect.height;
+ function move(ev){
+  if(Math.abs(ev.clientX-startX)+Math.abs(ev.clientY-startY)>8&&!moved){
+   moved=true;p.classList.add('dragging');p.style.width=w+'px';p.style.height=h+'px'}
+  if(moved){p.style.left=(ev.clientX-w/2)+'px';p.style.top=(ev.clientY-h/2)+'px';
+   document.querySelectorAll('.jslot').forEach(sl=>{
+    let r=sl.getBoundingClientRect();
+    sl.classList.toggle('over',ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)})}
+ }
+ function up(ev){
+  document.removeEventListener('pointermove',move);
+  document.removeEventListener('pointerup',up);
+  document.querySelectorAll('.jslot').forEach(sl=>sl.classList.remove('over'));
+  if(!moved){
+   document.querySelectorAll('.jpiece').forEach(x=>x.classList.remove('sel'));
+   jSel=p;p.classList.add('sel');
+   document.getElementById('jmsg').textContent='Đã chọn 1 mảnh. Giờ bạn bấm vào ô của nó.';return}
+  p.classList.remove('dragging');p.style.left='';p.style.top='';
+  let slot=[...document.querySelectorAll('.jslot')].find(sl=>{
+   let r=sl.getBoundingClientRect();
+   return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom});
+  if(slot)jPlace(p,slot);
+ }
+ document.addEventListener('pointermove',move);
+ document.addEventListener('pointerup',up);
 }
 </script></body></html>
