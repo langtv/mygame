@@ -59,8 +59,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .mcol{display:flex;flex-direction:column;gap:10px}
 .mbtn{width:100%;text-align:left;line-height:1.35;border-radius:12px;background:#fff;border:1px solid #bbb}
 .mbtn.word{font-weight:700;font-size:18px;text-align:center}
-.mbtn.sel{background:#fdeaa7;border-color:#d4ac0d}
-.mbtn.done{background:#d5f5e3;border-color:#27ae60;color:#1e8449;opacity:.65}
+.mbtn.sel{background:#fdeaa7;border-color:#d4ac0d}.mbtn.done{background:#d5f5e3;border-color:#27ae60;color:#1e8449;opacity:.65}
 .mbtn.wrong{background:#fadbd8;border-color:#c0392b}
 #mmsg,#hmsg,#gmsg{min-height:26px;font-size:17px;font-weight:600}
 .blanks{font-size:34px;font-weight:800;letter-spacing:6px;margin:18px 0;word-break:break-all}
@@ -129,10 +128,10 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div id="mgrid"><div class="mcol" id="mwords"></div><div class="mcol" id="mclues"></div></div>
 <p id="mmsg"></p>
 </section>
-
 <section id="hangman" class="card hidden">
 <h2>🎯 Hangman</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
+<select id="hLevel" onchange="hNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option></select>
 <button class="pink" style="color:#fff" onclick="hNew()">Từ mới</button></div>
 <p class="clue"><b>Gợi ý:</b> <span id="hClue"></span></p>
 <p class="hearts" id="hHearts"></p>
@@ -140,12 +139,11 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <div class="keys" id="hKeys"></div>
 <p id="hmsg"></p>
 </section>
-
 <section id="missing" class="card hidden">
 <h2>✏️ Missing Letters</h2>
 <div class="topbtns"><button class="gray" style="color:#fff" onclick="showGame('menu')">← Chọn trò khác</button>
+<select id="gLevel" onchange="gNew()"><option value="easy" selected>Dễ (4–5 chữ)</option><option value="medium">Trung bình (6–7 chữ)</option><option value="hard">Khó (8–11 chữ)</option></select>
 <button class="teal" style="color:#fff" onclick="gNew()">Từ mới</button>
-<button class="green" style="color:#fff" onclick="gCheck()">Kiểm tra</button>
 <button class="orange" style="color:#fff" onclick="gHint()">Gợi ý 1 chữ</button></div>
 <p class="clue"><b>Gợi ý:</b> <span id="gClue"></span></p>
 <p id="gmsg"></p>
@@ -288,79 +286,49 @@ function sCheck(){
 /* ===== WORD MATCH ===== */
 let mPairs=[],mSel=null,mDone=0,mWrong=0,mRound=0;
 function mShuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function levelPool(id){let lv=document.getElementById(id).value;return dict.filter(x=>/^[A-Z]+$/.test(x.word)&&(lv==='easy'?(x.word.length>=4&&x.word.length<=5):lv==='medium'?(x.word.length>=6&&x.word.length<=7):(x.word.length>=8&&x.word.length<=11)))}
 function mNew(){
- mRound++;mDone=0;mWrong=0;mSel=null;
- mPairs=mShuffle(dict.slice()).slice(0,5);
+ mRound++;mDone=0;mWrong=0;mSel=null;mPairs=mShuffle(dict.slice()).slice(0,5);
  let words=mShuffle(mPairs.slice()),clues=mShuffle(mPairs.slice());
- let wl=document.getElementById('mwords'),cl=document.getElementById('mclues');
- wl.innerHTML='';cl.innerHTML='';
+ let wl=document.getElementById('mwords'),cl=document.getElementById('mclues');wl.innerHTML='';cl.innerHTML='';
  words.forEach(it=>{let b=document.createElement('button');b.className='mbtn word';b.textContent=it.word;b.onclick=()=>mPickWord(b,it);wl.appendChild(b)});
  clues.forEach(it=>{let b=document.createElement('button');b.className='mbtn';b.textContent=it.clue;b.onclick=()=>mPickClue(b,it);cl.appendChild(b)});
  document.getElementById('mmsg').textContent='';mScore();
 }
 function mScore(){document.getElementById('mscore').textContent='Vòng '+mRound+' · Đã nối đúng '+mDone+'/5 · Sai '+mWrong+' lần'}
-function mPickWord(b,it){
- if(b.classList.contains('done'))return;
- document.querySelectorAll('#mwords .mbtn').forEach(x=>x.classList.remove('sel'));
- b.classList.add('sel');mSel={btn:b,item:it};
- document.getElementById('mmsg').textContent='Đã chọn '+it.word+'. Giờ bạn bấm nghĩa của nó.';
-}
+function mPickWord(b,it){if(b.classList.contains('done'))return;document.querySelectorAll('#mwords .mbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');mSel={btn:b,item:it};document.getElementById('mmsg').textContent='Đã chọn '+it.word+'. Giờ bạn bấm nghĩa của nó.'}
 function mPickClue(b,it){
- let msg=document.getElementById('mmsg');
- if(b.classList.contains('done'))return;
+ let msg=document.getElementById('mmsg');if(b.classList.contains('done'))return;
  if(!mSel){msg.textContent='Bạn bấm chọn 1 thuật ngữ bên trái trước.';return}
- if(it.word===mSel.item.word){
-  mSel.btn.classList.remove('sel');mSel.btn.classList.add('done');b.classList.add('done');
-  mDone++;mSel=null;mScore();
-  msg.textContent=mDone===5?'🎉 Đúng hết 5 cặp. Bạn bấm Vòng mới để chơi tiếp.':'Đúng rồi! Còn '+(5-mDone)+' cặp.';
- }else{
-  mWrong++;mScore();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700);
-  msg.textContent='Chưa đúng. Nghĩa này không phải của '+mSel.item.word+'.';
- }
+ if(it.word===mSel.item.word){mSel.btn.classList.remove('sel');mSel.btn.classList.add('done');b.classList.add('done');mDone++;mSel=null;mScore();msg.textContent=mDone===5?'🎉 Đúng hết 5 cặp. Bạn bấm Vòng mới để chơi tiếp.':'Đúng rồi! Còn '+(5-mDone)+' cặp.'}
+ else{mWrong++;mScore();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700);msg.textContent='Chưa đúng. Nghĩa này không phải của '+mSel.item.word+'.'}
 }
-
 /* ===== HANGMAN ===== */
 let hWord='',hGuessed=new Set(),hLives=6,hOver=false;
 function hNew(){
- let pool=dict.filter(x=>/^[A-Z]+$/.test(x.word)&&x.word.length>=4);
- let it=pool[Math.floor(Math.random()*pool.length)];
+ let pool=levelPool('hLevel'),it=pool[Math.floor(Math.random()*pool.length)];
  hWord=it.word;hGuessed=new Set();hLives=6;hOver=false;
  document.getElementById('hClue').textContent=it.clue+' ('+hWord.length+' chữ cái)';
  document.getElementById('hmsg').textContent='';
  let keys=document.getElementById('hKeys');keys.innerHTML='';
- 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{
-  let b=document.createElement('button');b.className='key';b.textContent=ch;
-  b.onclick=()=>hGuess(ch,b);keys.appendChild(b);
- });
+ 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{let b=document.createElement('button');b.className='key';b.textContent=ch;b.onclick=()=>hGuess(ch,b);keys.appendChild(b)});
  hDraw();
 }
-function hDraw(){
- document.getElementById('hBlanks').textContent=hWord.split('').map(ch=>hGuessed.has(ch)||hOver?ch:'_').join(' ');
- document.getElementById('hHearts').textContent='❤️'.repeat(hLives)+'🖤'.repeat(6-hLives);
-}
+function hDraw(){document.getElementById('hBlanks').textContent=hWord.split('').map(ch=>hGuessed.has(ch)||hOver?ch:'_').join(' ');document.getElementById('hHearts').textContent='❤️'.repeat(hLives)+'🖤'.repeat(6-hLives)}
 function hGuess(ch,b){
- if(hOver||hGuessed.has(ch))return;
- hGuessed.add(ch);
- let msg=document.getElementById('hmsg');
- if(hWord.includes(ch)){b.classList.add('good');
-  if(hWord.split('').every(c=>hGuessed.has(c))){hOver=true;msg.textContent='🎉 Đúng rồi! Từ là '+hWord+'. Bấm Từ mới để chơi tiếp.'}
-  else msg.textContent='Có chữ '+ch+'!';
- }else{b.classList.add('badk');hLives--;
-  if(hLives<=0){hOver=true;msg.textContent='Hết lượt rồi. Từ đúng là '+hWord+'. Bấm Từ mới để chơi tiếp.'}
-  else msg.textContent='Không có chữ '+ch+'. Còn '+hLives+' lượt.';
- }
+ if(hOver||hGuessed.has(ch))return;hGuessed.add(ch);let msg=document.getElementById('hmsg');
+ if(hWord.includes(ch)){b.classList.add('good');if(hWord.split('').every(c=>hGuessed.has(c))){hOver=true;msg.textContent='🎉 Đúng rồi! Từ là '+hWord+'. Bấm Từ mới để chơi tiếp.'}else msg.textContent='Có chữ '+ch+'!'}
+ else{b.classList.add('badk');hLives--;if(hLives<=0){hOver=true;msg.textContent='Hết lượt rồi. Từ đúng là '+hWord+'. Bấm Từ mới để chơi tiếp.'}else msg.textContent='Không có chữ '+ch+'. Còn '+hLives+' lượt.'}
  hDraw();
 }
-
 /* ===== MISSING LETTERS ===== */
 let gWord='',gMissing=new Set(),gDone=false;
 function gNew(){
- let pool=dict.filter(x=>/^[A-Z]+$/.test(x.word)&&x.word.length>=4);
- let it=pool[Math.floor(Math.random()*pool.length)];
+ let lv=document.getElementById('gLevel').value;
+ let pool=levelPool('gLevel'),it=pool[Math.floor(Math.random()*pool.length)];
  gWord=it.word;gDone=false;
- let n=Math.max(1,Math.round(gWord.length/3));
- gMissing=new Set();
- while(gMissing.size<n)gMissing.add(Math.floor(Math.random()*gWord.length));
+ let n=lv==='easy'?1:lv==='medium'?2:Math.ceil(gWord.length/3);
+ gMissing=new Set();while(gMissing.size<n)gMissing.add(Math.floor(Math.random()*gWord.length));
  document.getElementById('gClue').textContent=it.clue+' ('+gWord.length+' chữ cái, thiếu '+n+' chữ)';
  document.getElementById('gmsg').textContent='';
  let box=document.getElementById('gWord');box.innerHTML='';
@@ -371,8 +339,7 @@ function gNew(){
     inp.value=inp.value.toUpperCase().replace(/[^A-Z]/g,'');
     let msg=document.getElementById('gmsg');
     if(!inp.value){inp.className='ginput';msg.textContent='';return}
-    let right=inp.value===gWord[i];
-    inp.className='ginput '+(right?'ok':'no');
+    let right=inp.value===gWord[i];inp.className='ginput '+(right?'ok':'no');
     let all=[...box.querySelectorAll('.ginput')];
     let okCount=all.filter(x=>x.value===gWord[+x.dataset.i]).length;
     if(okCount===all.length){gDone=true;msg.textContent='🎉 Đúng hết rồi! Từ là '+gWord+'. Bấm Từ mới để chơi tiếp.'}
@@ -380,31 +347,16 @@ function gNew(){
     if(right){let k=all.indexOf(inp);let next=all.slice(k+1).find(x=>x.value!==gWord[+x.dataset.i]);if(next)next.focus()}
    };
    box.appendChild(inp);
-  }else{
-   let sp=document.createElement('span');sp.className='gletter';sp.textContent=ch;box.appendChild(sp);
-  }
+  }else{let sp=document.createElement('span');sp.className='gletter';sp.textContent=ch;box.appendChild(sp)}
  });
  let first=box.querySelector('.ginput');if(first)first.focus();
-}
-function gCheck(){
- if(gDone)return;
- let all=[...document.querySelectorAll('.ginput')],ok=0;
- all.forEach(inp=>{
-  let right=inp.value===gWord[+inp.dataset.i];
-  inp.className='ginput '+(inp.value?(right?'ok':'no'):'');
-  if(right)ok++;
- });
- let msg=document.getElementById('gmsg');
- if(ok===all.length){gDone=true;msg.textContent='🎉 Đúng rồi! Từ là '+gWord+'. Bấm Từ mới để chơi tiếp.'}
- else msg.textContent='Đúng '+ok+'/'+all.length+' chữ còn thiếu. Ô đỏ là chữ sai.';
 }
 function gHint(){
  if(gDone)return;
  let all=[...document.querySelectorAll('.ginput')];
- let target=all.find(inp=>inp.value!==gWord[+inp.dataset.i]);
- if(!target)return;
+ let target=all.find(inp=>inp.value!==gWord[+inp.dataset.i]);if(!target)return;
  target.value=gWord[+target.dataset.i];target.className='ginput ok';
  document.getElementById('gmsg').textContent='Đã gợi ý 1 chữ.';
- if(all.every(inp=>inp.value===gWord[+inp.dataset.i])){gDone=true;document.getElementById('gmsg').textContent='🎉 Đúng rồi! Từ là '+gWord+'.'}
+ if(all.every(inp=>inp.value===gWord[+inp.dataset.i])){gDone=true;document.getElementById('gmsg').textContent='🎉 Đúng hết rồi! Từ là '+gWord+'.'}
 }
 </script></body></html>
