@@ -84,6 +84,9 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .qopt.right{background:#d5f5e3;border-color:#27ae60;color:#1e8449}
 .qopt.wrong{background:#fadbd8;border-color:#c0392b;color:#c0392b}
 #jboard{display:grid;gap:2px;max-width:520px;margin:14px auto;background:#d5dbdb;padding:4px;border-radius:12px}
+#jboard.done{gap:0;padding:0;background:none}
+#jboard.done .jslot{border-radius:0}
+#jboard.done .jpiece{border-radius:0}
 .jslot{aspect-ratio:1;background:#eaeded;border-radius:4px;position:relative}
 .jslot.over{outline:3px solid #16a085;outline-offset:-3px}
 #jtray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px;margin:14px auto;min-height:60px}
@@ -97,7 +100,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 <h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
-<h2>Version 2.0</h2>
+<h2>Version 2.1</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
@@ -538,7 +541,7 @@ function jStart(){
  if(!jImg){msg.textContent='Bạn bấm nút 📷 Chọn ảnh để lấy 1 tấm ảnh trong máy trước nhé.';return}
  jN=+document.getElementById('jLevel').value;jPlaced=0;jSel=null;jStartTime=Date.now();
  let board=document.getElementById('jboard'),tray=document.getElementById('jtray');
- board.innerHTML='';tray.innerHTML='';
+ board.innerHTML='';tray.innerHTML='';board.classList.remove('done');
  board.style.gridTemplateColumns='repeat('+jN+',1fr)';
  let size=Math.min(520,window.innerWidth-70),piece=Math.floor(size/jN)-8;
  for(let i=0;i<jN*jN;i++){
@@ -570,6 +573,7 @@ function jPlace(p,slot){
   let sec=Math.round((Date.now()-jStartTime)/1000);
   msg.textContent='🎉 Xếp xong rồi! Đúng hình gốc trong '+sec+' giây. Bấm Xáo lại hoặc chọn ảnh khác để chơi tiếp.';
   document.getElementById('jorig').style.display='none';
+  document.getElementById('jboard').classList.add('done');
  }else msg.textContent='Đúng rồi! Còn '+(jN*jN-jPlaced)+' mảnh.';
  return true;
 }
