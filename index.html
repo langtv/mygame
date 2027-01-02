@@ -73,7 +73,7 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 #jmsg{min-height:26px;font-size:17px;font-weight:600}
 #jorig{max-width:180px;border-radius:10px;display:none;margin:8px auto}
 #spad button{position:relative}
-.sbadge{position:absolute;right:5px;bottom:2px;font-size:12px;color:#555;font-weight:600}
+.sbadge{position:absolute;right:6px;bottom:3px;font-size:14px;color:#333;font-weight:800}
 
 .cat{font-size:20px;margin:22px 0 4px;color:#2c3e50}.purple{background:#8e44ad}.pink{background:#c2185b}.teal{background:#00838f}
 #mgrid{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;max-width:760px;margin:14px auto;text-align:left}
@@ -113,12 +113,12 @@ td input:focus{background:#e8f4fd}td input.ok{background:#d4edda}td input.no{bac
 .jpiece.sel{outline:3px solid #f39c12;outline-offset:-3px}
 #jorig{max-width:180px;border-radius:10px;display:none;margin:8px auto}
 #spad button{position:relative}
-.sbadge{position:absolute;right:5px;bottom:2px;font-size:12px;color:#555;font-weight:600}
+.sbadge{position:absolute;right:6px;bottom:3px;font-size:14px;color:#333;font-weight:800}
 </style></head><body>
 <h1>BỘ TRÒ CHƠI</h1><p class="sub">Thuật ngữ CNTT và trò chơi trí tuệ</p>
 
 <section id="menu" class="card">
-<h2>Version 2.2</h2>
+<h2>Version 2.3</h2>
 <h3 class="cat">📚 Thuật ngữ tiếng Anh CNTT</h3>
 <div class="menu">
 <button class="gamebtn purple" onclick="showGame('matching')">🔗 WORD MATCH<small>Bấm 1 thuật ngữ rồi bấm nghĩa đúng của nó</small></button>
@@ -336,6 +336,7 @@ function sDraw(){
   d.onclick=()=>{let now=Date.now();if(i===sLastCell&&now-sLastTap<450&&!sGiven[i]){sCur[i]=0;sLastTap=0;sLastCell=-1}else{sLastTap=now;sLastCell=i}sSel=i;sDraw()};
   bd.appendChild(d);
  });
+ for(let n=1;n<=9;n++){let el=document.getElementById('sbadge'+n);if(el)el.textContent=sCur.filter((v,i)=>v===n&&sSol[i]===n).length}
 }
 function sPut(n){
  if(sSel<0||sGiven[sSel])return;
